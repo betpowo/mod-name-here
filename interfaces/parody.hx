@@ -18,7 +18,7 @@ function create() {
 
 function onNoteCreation(e) {
 	e.cancel();
-
+	e.note.splash = 'parody';
 	var note = e.note;
 	var lane = e.note.strumLine;
 	var off = e.strumID * 7;
@@ -56,6 +56,17 @@ function onStrumCreation(e) {
 
 	/*note.x += FlxMath.fastCos(e.strumID * 180) * 10;
 		note.y += FlxMath.fastSin(e.strumID * 70) * 10; */
+}
+
+function onHoldCoverCreation(e) {
+	e.data.x = 0;
+	e.data.y = 0;
+	e.data.sprite = 'game/holds/parody';
+	e.data.scale = 4;
+}
+
+function onPostHoldCoverCreation(e) {
+	e.data.cover.antialiasing = false;
 }
 
 var prevSprite:FlxSprite = null;
@@ -209,23 +220,6 @@ function postCreate() {
 
 function draw(e) {
 	meterBG.flipY = downscroll;
-}
-
-function onChangeCharacter(e) {
-	if (!e.event.params[3])
-		return;
-
-	if (e.memberIndex == 0) {
-		if (e.strumIndex >= 2)
-			return;
-		final opp = (e.strumIndex == 0);
-		final opp = (e.strumIndex == 0);
-		var icon = opp ? iconP2 : iconP1;
-		icon.setIcon(e?.character?.getIcon() ?? 'face');
-
-		// since health bar is invisible we dont need to do the things with it
-		// :3
-	}
 }
 
 function onLyricSetup(e) {

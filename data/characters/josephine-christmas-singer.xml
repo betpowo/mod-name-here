@@ -1,0 +1,16 @@
+<!DOCTYPE codename-engine-character>
+<character x="-40" y="44" sprite="secret/xmas/fword/josie/basic" camx="-270" centercam="true" icon="josephine" color="#FF3366" interval="3">
+	<spritesheet path="characters/secret/xmas/fword/josie/pickup"/>
+	<anim isAnimate="false" name="idle" anim="idle"/>
+	<anim isAnimate="false" name="singLEFT" anim="left" x="48" y="-17"/>
+	<anim isAnimate="false" name="singDOWN" anim="down" x="-11" y="-156"/>
+	<anim isAnimate="false" name="singUP-1" anim="up1" x="-9" y="-6"/>
+	<anim isAnimate="false" name="singUP-2" anim="up2" x="7" y="-8"/>
+	<anim isAnimate="false" name="singRIGHT" anim="right" x="-21" y="-6"/>
+	<anim isAnimate="true" name="idle-pickup" anim="___fword/josie/idle-pickup" x="-10" y="-9"/>
+	<anim isAnimate="true" name="pickup" anim="___fword/josie/pickup" x="-7" y="-123"/>
+	<anim isAnimate="true" name="throwing1" anim="___fword/josie/throwing1" x="-44" y="-14"/>
+	<anim isAnimate="true" name="throwing2" anim="___fword/josie/throwing2" x="-37" y="-13"/>
+	<anim isAnimate="true" name="first-throw" anim="___fword/josie/first-throw" y="-5"/>
+	<anim isAnimate="true" name="idea" anim="___fword/josie/idea" x="-2" y="-1"/>
+</character>

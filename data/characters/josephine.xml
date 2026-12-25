@@ -1,5 +1,7 @@
 <!DOCTYPE codename-engine-character>
-<character x="-75" y="100" sprite="secret/josie" camy="125" color="#FF3366" gameOverChar="die/josie-dead" isGF="false">
+<character x="-75" y="100" sprite="secret/josie/basic" camy="125" color="#FF3366" gameOverChar="die/josie-dead" isGF="false">
+	<spritesheet path="characters/secret/josie/extra" />
+
 	<anim name="idle" anim="idle0"/>
 	<anim name="singLEFT" anim="left0" x="29" y="-18"/>
 	<anim name="singDOWN" anim="down0" x="-18" y="-41"/>

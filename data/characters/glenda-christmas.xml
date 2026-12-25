@@ -1,0 +1,6 @@
+<!DOCTYPE codename-engine-character>
+<character y="20" sprite="secret/xmas/glenda" camx="-140" camy="200" icon="gf" color="#B20069" isGF="true">
+	<anim name="danceLeft" anim="dance left"/>
+	<anim name="danceRight" anim="dance right"/>
+	<anim name="sad" anim="sad" x="-12" y="46"/>
+</character>

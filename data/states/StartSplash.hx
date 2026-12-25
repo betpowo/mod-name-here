@@ -1,9 +1,7 @@
 import funkin.backend.MusicBeatState;
 import flixel.text.FlxTextFormat;
 import flixel.text.FlxTextFormatMarkerPair;
-import funkin.backend.system.macros.GitCommitMacro;
 
-var isOutdated = GitCommitMacro.commitNumber <= 1;
 var flixel = new FunkinSprite();
 var flixelSnd = FlxG.sound.load(Paths.sound('flixel'));
 
@@ -86,7 +84,7 @@ function update(elapsed) {
 		if (waitTime == 0) {
 			waitTime = -1;
 			MusicBeatState.skipTransIn = MusicBeatState.skipTransOut = true;
-			FlxG.switchState((isOutdated ? new ModState('OutdatedState') : new TitleState()));
+			FlxG.switchState((data.isOutdated ? new ModState('OutdatedState') : new TitleState()));
 		}
 	}
 }

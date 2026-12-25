@@ -1,0 +1,19 @@
+{
+	"customValues": {
+		"composer": "chris",
+		"stars": "12"
+	},
+	"color": "#2BB478",
+	"opponentModeAllowed": false,
+	"difficulties": [
+		"normal"
+	],
+	"icon": "betpo",
+	"volume": 1,
+	"coopAllowed": false,
+	"stepsPerBeat": 4,
+	"displayName": "Merry Christmas, Fucker!",
+	"needsVoices": false,
+	"beatsPerMeasure": 3,
+	"bpm": 180
+}

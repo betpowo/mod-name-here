@@ -1,0 +1,20 @@
+{
+  "name": "Pico",
+  "artist": "PhantomArcade3K",
+  "stickers": {
+    "alucard": 2,
+    "cassandra": 3,
+    "cyclops": 2,
+    "dad": 3,
+    "darnell": 3,
+    "nene": 3,
+    "pico": 3,
+    "someDeadGuy": 2,
+    "misc": 5
+  },
+  "stickerPacks": {
+    "tutorial": ["pico", "nene"],
+    "weekend": ["pico", "nene", "darnell", "misc"],
+    "all": ["alucard", "cassandra", "cyclops", "dad", "darnell", "nene", "someDeadGuy", "misc"]
+  }
+}

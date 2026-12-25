@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="icon.png">
+	<!-- Created with Adobe Animate version 20.5.0.29329 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="neutral0000" x="2" y="199" width="115" height="107" frameX="-53" frameY="-34" frameWidth="218" frameHeight="195"/>
+	<SubTexture name="neutral0001" x="374" y="115" width="115" height="107" frameX="-53" frameY="-34" frameWidth="218" frameHeight="195"/>
+	<SubTexture name="losing0002" x="308" y="2" width="215" height="111" frameX="-2" frameY="-33" frameWidth="218" frameHeight="195"/>
+	<SubTexture name="losing0003" x="154" y="196" width="218" height="111" frameX="0" frameY="-34" frameWidth="218" frameHeight="195"/>
+	<SubTexture name="winning0004" x="154" y="2" width="152" height="192" frameX="-19" frameY="0" frameWidth="218" frameHeight="195"/>
+	<SubTexture name="winning0005" x="2" y="2" width="150" height="195" frameX="-23" frameY="0" frameWidth="218" frameHeight="195"/>
+</TextureAtlas>

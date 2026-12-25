@@ -31,7 +31,7 @@ function postCreate() {
 	follower.onDraw = (f) -> {
 		for (j in strumLines.members) {
 			j.notes.forEach(function(note) {
-				if (note.noteType == _type && !note.isSustainNote) {
+				if (j.visible && note.visible && (note.noteType == _type) && !note.isSustainNote) {
 					doFollow(note, follower);
 					follower.draw();
 				}

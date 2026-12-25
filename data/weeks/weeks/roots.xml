@@ -1,0 +1,10 @@
+<!DOCTYPE codename-engine-week>
+<week name="Roots" chars="none,bf,none" sprite="week6" difficulties="normal" icon="brook" x="-550" y="650" bgColor="#13a372">
+	<sprites back="true">
+		<sprite sprite="ground" x="-140" y="-20"/>
+		<sprite sprite="trees" x="-60" y="-340"/>
+		<sprite sprite="plane" x="-760" y="-40" angle="12" type="loop">
+			<anim name="idle" anim="roots/plane" fps="24" loop="true"/>
+		</sprite>
+	</sprites>
+</week>

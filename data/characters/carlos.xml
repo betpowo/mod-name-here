@@ -1,5 +1,5 @@
 <!DOCTYPE codename-engine-character>
-<character x="0" y="350" color="#6699ff" camx="30" camy="30" scale="3" antialiasing="false">
+<character x="40" y="640" color="#6699ff" camx="30" camy="30" scale="3" antialiasing="false">
 	<anim name="idle" anim="0"/>
 	<anim name="singLEFT" anim="1"/>
 	<anim name="singDOWN" anim="2"/>

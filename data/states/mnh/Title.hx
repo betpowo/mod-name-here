@@ -1,10 +1,49 @@
 import flixel.addons.display.FlxBackdrop;
 import flixel.addons.display.FlxGridOverlay;
- 
+import foxlite.FoxScene;
+import foxlite.extras.FlxFox3DSprite;
 
+var scene:FoxScene;
+var sprite3D:FlxFox3DSprite;
+var logoCam:FlxCamera = new FlxCamera();
+var logoShader = new FunkinShader('
+#pragma header
+uniform float distanceThing;
+uniform float angol;
+uniform vec3 colorShit;
+
+#define PI 3.14159265358
+
+vec2 poop(float shit, float angleThing) {
+	return vec2(cos(angleThing), sin(angleThing)) * shit;
+}
+
+void main() {
+	vec2 uv = openfl_TextureCoordv;
+	vec2 ts = openfl_TextureSize;
+	uv.y = 1.0 - uv.y;
+
+	// exploiting another render bug: rgb always tends to be PREMULTIPLIED by alpha
+	// and not doing so results in smth similar to the add blend mode
+	// :3
+	vec4 bgColor = vec4(colorShit * vec3(0.75), 0.005) * texture2D(bitmap, uv + (poop(distanceThing,      0.0 + angol) / ts)).a;
+		bgColor += vec4(colorShit * vec3(0.75), 0.005) * texture2D(bitmap, uv + (poop(distanceThing, PI * 0.5 + angol) / ts)).a;
+		bgColor += vec4(colorShit * vec3(0.75), 0.005) * texture2D(bitmap, uv + (poop(distanceThing, 	   PI + angol) / ts)).a;
+		bgColor += vec4(colorShit * vec3(0.75), 0.005) * texture2D(bitmap, uv + (poop(distanceThing, PI * 1.5 + angol) / ts)).a;
+
+	vec4 color = texture2D(bitmap, uv);
+	gl_FragColor = mix(bgColor, color, color.a);
+}
+');
+logoShader.distanceThing = 10.0;
+logoShader.angol = 0.0;
+logoShader.colorShit = [1, 1, 1];
 function create() {
 	FlxG.camera.bgColor = 0xFF3f0048;
-
+	FlxG.cameras.add(logoCam, false);
+	logoCam.bgColor = 0;
+	logoCam.addShader(logoShader);
+	
 	var sep = ' + ';
 
 	scrollTxt = makeTextBackdrop(getPeople().join(sep) + sep);
@@ -19,24 +58,19 @@ function create() {
 	add(logo);
 	logo.screenCenter();
 	logo.antialiasing = true;
+	logo.frameOffset.set(logo.width * 0.5, logo.height * 0.5); // hack
+
+	var c = new FoxCamera();
+	scene = new FoxScene(FlxG.width, FlxG.height);
+	add(scene);
+	scene.foxCameras.push(c); // wont need it so im throwing it here
+	c.z = 0.5;
+
+	sprite3D = new FlxFox3DSprite(logo, new CustomShader("foxlite/flixel_sprite"));
+	scene.add(sprite3D);
+	logo.camera = logoCam;
 
 	scrollTxt.y = logo.y - scrollTxt.height - 10;
-
-	logo2 = new FunkinSprite(0, 0, Paths.image('logo'));
-	insert(0, logo2);
-	logo2.screenCenter();
-	logo2.antialiasing = true;
-	logo2.onDraw = (s) -> {
-		var deg = s.offset.degrees;
-		var spins = 4;
-		for (i in 0...spins) {
-			s.offset.degrees += (i / spins) * 360;
-			s.draw();
-		}
-		s.offset.degrees = deg;
-	}
-	logo2.blend = BlendMode.ADD;
-	logo2.alpha = 0.75;
 
 	enter = new FunkinSprite(0, 0, Paths.image('ui/mnh/titleEnter' + (mobile ? 'M' : '')));
 	add(enter);
@@ -115,6 +149,8 @@ function makeTextBackdrop(text) {
 	return txt;
 }
 
+var segaCDTime:Float = 15;
+
 function update(elapsed) {
 	var pressedEnter:Bool = FlxG.keys.justPressed.ENTER;
 
@@ -151,16 +187,25 @@ function update(elapsed) {
 	logo.offset.y = Math.abs(Math.sin(Conductor.curBeatFloat * Math.PI)) * 15;
 	var r = getRotate(200, elapsedTime * 30);
 	shit.velocity.set(r.x, r.y);
+	logoShader.distanceThing = 5 + Math.abs(Math.sin(Conductor.curBeatFloat * Math.PI * 0.5)) * 5;
+	logoShader.angol += elapsed;
 
 	var r = getRotate(900, shit2.rotation = elapsedTime * -150);
 	shit2.velocity.set(r.x / 5, r.y / 5);
 	shit2.rotation *= -0.06;
 
+	var poopColor = FlxColor.fromHSB(elapsedTime * (Options.flashingMenu ? 360 : 45), 0.3, 1);
 	var r = getRotate(FlxMath.lerp(7, 17, Math.abs(Math.sin(Conductor.curBeatFloat * Math.PI * 0.5))), elapsedTime * 50);
-	logo2.offset.set(r.x, r.y);
-	logo2.frameOffset.y = logo.offset.y;
-	logo2.colorTransform.color = scrollTxt.color = ver.color = FlxColor.fromHSB(elapsedTime * (Options.flashingMenu ? 360 : 45), 0.3, 1);
+	scrollTxt.color = ver.color = poopColor;
 	shit2.color = 0xffffffff;
+	logoShader.colorShit[0] = (poopColor >> 16 & 0xff) / 255;
+	logoShader.colorShit[1] = (poopColor >> 8 & 0xff) / 255;
+	logoShader.colorShit[2] = (poopColor & 0xff) / 255;
+
+	segaCDTime -= elapsed;
+	if (segaCDTime <= 0) {
+		segaCDRandomDemo();
+	}
 }
 
 function getPeople() {
@@ -182,4 +227,28 @@ function getPeople() {
 	}
 
 	return creds;
+}
+
+function segaCDRandomDemo() {
+	segaCDTime = 20;
+	switch (FlxG.random.int(1, 4) - 1) {
+		case 1:
+			sprite3D.angleY = -360;
+			FlxTween.tween(sprite3D.rotation, {y: 0}, 6);
+		case 2:
+			segaCDTime = 30;
+			FlxTween.tween(sprite3D.position, {z: -5}, 2).then(
+				FlxTween.tween(sprite3D.position, {z: 1}, 2)
+			).then(
+				FlxTween.num(-100, 0, 10, {ease: FlxEase.circOut}, (num) -> sprite3D.z = num)
+			);
+		case 3:
+			sprite3D.angleX = -720;
+			sprite3D.angleY = -720;
+			sprite3D.angleZ = -720;
+			FlxTween.tween(sprite3D.rotation, {x: 0, y: 0, z: 0}, 10);
+		default:
+			sprite3D.angleX = -720;
+			FlxTween.tween(sprite3D.rotation, {x: 0}, 6);
+	}
 }

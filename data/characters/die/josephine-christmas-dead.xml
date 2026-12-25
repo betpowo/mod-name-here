@@ -1,0 +1,5 @@
+<!DOCTYPE codename-engine-character>
+<character x="-75" y="100" sprite="secret/xmas/josie_chrima_die" camx="200" camy="350" icon="josephine" gameOverChar="die/josephine-christmas-dead" applyStageMatrix="true">
+	<anim name="firstDeath" anim="josie/die"/>
+	<anim name="deathLoop" anim="josie/die-loop" x="-66" y="-226" loop="true"/>
+</character>

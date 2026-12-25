@@ -2,28 +2,28 @@ import funkin.backend.system.framerate.Framerate;
 import openfl.display.Bitmap;
 import openfl.display.BitmapData;
 
-var fpsBG:Bitmap;
+public var persistentBG:Bitmap;
 
 function create() {
-	fpsBG = new Bitmap(Framerate.__bitmap);
-	fpsBG.alpha = 0.5;
-	Framerate.instance.addChildAt(fpsBG, 0);
+	persistentBG = new Bitmap(Framerate.__bitmap);
+	persistentBG.alpha = 0.5;
+	Framerate.instance.addChildAt(persistentBG, 0);
 }
 
 function destroy() {
-	Framerate.instance.removeChild(fpsBG);
+	Framerate.instance.removeChild(persistentBG);
 }
 
 function draw() {
-	fpsBG.x = Framerate.instance.bgSprite.x;
-	fpsBG.y = Framerate.instance.bgSprite.y;
-	fpsBG.scaleX = Framerate.instance.bgSprite.scaleX;
-	fpsBG.scaleY = Framerate.instance.bgSprite.scaleY;
-	fpsBG.alpha = 0.5 - Framerate.instance.bgSprite.alpha;
+	persistentBG.x = Framerate.instance.bgSprite.x;
+	persistentBG.y = Framerate.instance.bgSprite.y;
+	persistentBG.scaleX = Framerate.instance.bgSprite.scaleX;
+	persistentBG.scaleY = Framerate.instance.bgSprite.scaleY;
+	persistentBG.alpha = 0.5 - Framerate.instance.bgSprite.alpha;
 }
 
 function update() {
 	// bandaid fix
 	if (FlxG.keys.justPressed.F5)
-		Framerate.instance.removeChild(fpsBG);
+		Framerate.instance.removeChild(persistentBG);
 }

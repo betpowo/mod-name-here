@@ -1,0 +1,19 @@
+{
+    "color": "#ff6633",
+    "offset": [0, 0],
+    "labelOffset": [0, 0],
+    "anim": {
+        "idle": {
+            "length": 2,
+            "start": 0
+        },
+        "select": {
+            "length": 2,
+            "start": 2
+        },
+        "win": {
+            "length": 2,
+            "start": 4
+        }
+    }
+}

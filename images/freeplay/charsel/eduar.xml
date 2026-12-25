@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TextureAtlas imagePath="eduar.png" color="006600">
+<TextureAtlas imagePath="eduar.png">
 	<!-- Created with Adobe Animate version 20.5.0.29329 -->
 	<!-- http://www.adobe.com/products/animate.html -->
 	<SubTexture name="eduar0000" x="2" y="2" width="352" height="368"/>

@@ -73,14 +73,17 @@ function create(event) {
 }
 
 function unselectedFormat(t) {
+	var pixelSize = 8;
 	t.color = 0xffffff;
 	t.shadowOffset.set(0, 0);
+	t.frameOffset.set(t.size / -pixelSize, t.size / -pixelSize);
 }
 
 function selectedFormat(t) {
 	var pixelSize = 8;
 	t.color = 0xffff00;
 	t.shadowOffset.set(t.size / pixelSize, t.size / pixelSize);
+	t.frameOffset.set();
 }
 
 function destroy() {

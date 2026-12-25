@@ -54,7 +54,7 @@ if (mobile) {
 		id: 'back',
 		x: -420,
 		y: 196,
-		titleX: -25,
+		titleX: -5,
 		titleY: -10,
 		colors: [0x990033, 0xff6699]
 	});
@@ -62,6 +62,7 @@ if (mobile) {
 var buttons = [];
 var bg = new FunkinSprite();
 var devModeWarning = new FunkinText();
+var ver = new FunkinText();
 
 function create() {
 	FlxG.camera.bgColor = 0xFF003366;
@@ -87,7 +88,7 @@ function create() {
 	meme.x += -420;
 	meme.y += 145;
 	add(meme);
-	var ver = new FunkinText();
+
 	ver.size = 18;
 	ver.text = translate('mnh.main.bottomText', [
 		version,
@@ -96,7 +97,6 @@ function create() {
 		controls.getKeyName(Control.SWITCHMOD).toLowerCase()
 	]);
 	ver.font = Paths.font('sillyfont.ttf');
-	ver._defaultFormat.leading = -4;
 	ver.updateDefaultFormat();
 	add(ver);
 	ver.fieldWidth = 300;
@@ -127,10 +127,10 @@ function create() {
 	blackColor.push(1);
 
 	for (i => b in [
-		FunkinSave.getWeekHighscore('your-new-week', 'normal').score > 0, // week idk beaten
-		false, // all story mode beaten (no other weeks yet so make it false for now lol!!)
-		false, // all extra songs (same reason as above, but for extra songs instead)
-		false // true ending . you can already see why its false
+		FunkinSave.getWeekHighscore('your-new-week', 'normal').score > 0,
+		allWeeksBeaten(),
+		allExtrasBeaten(),
+		_______________________________________________________________________________________________________________()
 	]
 	) {
 		var star = new FunkinSprite();
@@ -214,13 +214,17 @@ function getDevAccessKeys() {
 var devModeCount:Int = 0;
 
 function update(elapsed) {
+	bg.shader.iTime += elapsed;
 	FlxG.sound.music.volume = Math.min(FlxG.sound.music.volume + (elapsed), 1);
 
 	camFollow.setPosition((camera.width * 0.5) + ((FlxG.mouse.x - (camera.width * 0.5)) * 0.01),
 		(camera.height * 0.5) + ((FlxG.mouse.y - (camera.height * 0.5)) * 0.01));
 
-	if (controls.BACK)
+	if (chosen) return;
+	if (controls.BACK || FlxG.mouse.justPressedRight) {
 		FlxG.switchState(new TitleState());
+		return;
+	}
 
 	if (FlxG.keys.anyJustPressed(getDevAccessKeys())) {
 		if (Options.devMode) {
@@ -239,13 +243,11 @@ function update(elapsed) {
 			FlxTween.tween(devModeWarning, {y: FlxG.height - 50}, 0.4);
 		}
 	}
-	if (controls.SWITCHMOD) {
+	if (controls.SWITCHMOD || (FlxG.mouse.overlaps(ver) && FlxG.mouse.justPressed)) {
 		openSubState(new ModSubState('mnh/ModSwitch'));
 		persistentUpdate = false;
 		persistentDraw = true;
 	}
-
-	bg.shader.iTime += elapsed;
 }
 
 function selectItem(i) {
@@ -254,7 +256,9 @@ function selectItem(i) {
 
 	switch (choice) {
 		case 'back':
-			FlxG.switchState(new ModSubState('mnh/ModSwitch'));
+			openSubState(new ModSubState('mnh/ModSwitch'));
+			persistentUpdate = false;
+			persistentDraw = true;
 			return;
 	}
 
@@ -292,15 +296,13 @@ function selectItem(i) {
 	}
 
 	switch (choice) {
-		case 'story' | 'credits':
+		case 'credits':
 			FlxTween.tween(FlxG.sound.music, {pitch: 0}, 0.3);
 	}
 	new FlxTimer().start(1.3, (_) -> {
 		switch (choice) {
 			case 'story':
-				var week = Week.loadWeek('your-new-week', false);
-				PlayState.loadWeek(week, 'normal');
-				FlxG.switchState(new PlayState());
+				FlxG.switchState(new StoryMenuState());
 			case 'freeplay':
 				FlxG.switchState(new FreeplayState());
 			case 'options':
@@ -309,6 +311,37 @@ function selectItem(i) {
 				FlxG.switchState(new CreditsMain());
 		}
 	});
+}
+
+import funkin.menus.StoryWeeklist;
+function allWeeksBeaten() {
+	return false; // not yet
+	/*var weeks = StoryWeeklist.get(true, false).weeks;
+	for (i in weeks) {
+		if (FunkinSave.getWeekHighscore(i.id, i?.xml?.get('difficulties') ?? 'normal').score <= 0)
+			return false;
+	}
+	//if (FunkinSave.getWeekHighscore(i, 'normal').score <= 0) return false;
+	return true;*/
+}
+
+function allExtrasBeaten() {
+	var contents = getAddonFileContents(Paths.xml('weeks/weeks/extras'));
+	var sogs = [];
+	for (i in contents) {
+		var xml = Xml.parse(i).firstElement();
+		for (node in xml.elementsNamed('song')) sogs.push((xml?.get('prefix') ?? '') + StringTools.trim(node.firstChild().nodeValue));
+	}
+	for (i in sogs) {
+		if (FunkinSave.getSongHighscore(i, 'normal').score <= 0)
+			return false;
+	}
+	return true;
+}
+
+import haxe.crypto.Base64;
+function _______________________________________________________________________________________________________________() {
+	return FunkinSave.getSongHighscore('㲀₀▀㜀㰀⦀㴀㠀㪀➀▀Ⲁ㘀⒀ᦀ㞀'.split('').map((a) -> String.fromCharCode(a.charCodeAt(0) >> 7)).join(''), Base64.decode('bm9ybWFs')).score > 0;
 }
 
 class MNHMenuItem extends flixel.FlxSprite {

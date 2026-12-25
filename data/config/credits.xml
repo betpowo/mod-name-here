@@ -42,7 +42,7 @@
 		<line>Tomorrow is the Fall Of Man</line>
 	</credit>
 
-	<credit name="polarchunkz" desc="ceo of honestly" color="#6666cc" speaker="blue" spkname="ipe" url="https://twitter.com/PolarChunkz" x="-173" y="-6">
+	<credit name="polearkz" desc="ceo of honestly" color="#6666cc" speaker="blue" spkname="ipe" url="https://twitter.com/polearkz" x="-173" y="-6">
 		<anim name="open" length="3" loop="false" />
 		<anim name="idle" offset="3" length="2" />
 		<anim name="close" offset="5" length="4" loop="false" />
@@ -108,8 +108,9 @@
 
 	<!-- the "many more people" is for the title screen -->
 	<menu name="Many More People">
-		<credit name="thezoroforce240" icon="zoro" desc="sound filters implementation (in some places)" color="#ffb000" url="https://github.com/TheZoroForce240"/>
-		<credit name="slashjaye" icon="jaye" desc='[NOT YET RELEASED] chart, wiki maintainer' color="#ffcc66" url="https://twitter.com/slashjaye"/>
+		<credit name="itsLJcool" icon="lj" desc="story mode collisions help" color="#00ffc4" url="https://www.youtube.com/channel/UCHiwgCXuIj9SL0fUe-7EQ2w"/>
+		<credit name="thezoroforce240" icon="zoro" desc="sound filters for story menu" color="#ffb000" url="https://github.com/TheZoroForce240"/>
+		<credit name="slashjaye" icon="jaye" desc='sticker maker, "jingle balls" chart, wiki maintainer, uhhhh i hope i can put u on the stand someday' color="#ffcc66" url="https://twitter.com/slashjaye"/>
 		<credit name="terminalangst" icon="kel" desc='they chose to trap themselves in this credits menu' color="#9999cc" url="https://twitter.com/kernuhlpanic"/>
 		<credit name="my friend mika" icon="aqua" desc='special cameo in the song "pixles v3"....say happy birthday to her (august 26)\n\n\nyes that is in fact aqua from Deltarune Chapter 5' color="#63edf5" url="https://deltarune.com/lancer/"/>
 	</menu>

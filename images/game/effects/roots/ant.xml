@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="ant.png">
+	<!-- Created with Adobe Animate version 20.5.0.29329 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="ant0000" x="2" y="2" width="108" height="93" frameX="-3" frameY="0" frameWidth="111" frameHeight="95"/>
+	<SubTexture name="ant0001" x="112" y="2" width="104" height="95" frameX="-2" frameY="0" frameWidth="111" frameHeight="95"/>
+	<SubTexture name="ant0002" x="2" y="97" width="108" height="90" frameX="0" frameY="-3" frameWidth="111" frameHeight="95"/>
+</TextureAtlas>

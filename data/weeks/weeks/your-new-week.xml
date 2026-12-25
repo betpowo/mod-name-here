@@ -21,15 +21,28 @@
 		<sprite sprite="congregation" x="-530" y="-50"/>
 		<sprite sprite="tree" x="-430" y="170"/>
 
-		<hitbox x="-500" y="240" width="90" height="90" angle="45"/>
+		<hitbox x="-500" y="240" width="90" height="40"/>
 		<hitbox x="20" y="50" width="20" height="340"/>
-		<hitbox x="-570" y="-130" width="80" height="160" angle="15"/>
+		<hitbox x="-570" y="-120" width="80" height="160" angle="15"/>
 		<hitbox x="-260" y="-50" width="300" height="20" angle="30"/>
 
-		<hitbox x="-600" y="-450" width="20" height="941" angle="15"/>
+		<hitbox x="-600" y="-500" width="20" height="1300" angle="15"/>
 		<hitbox x="-240" y="-450" width="20" height="340"/>
 
-		<hitbox x="-360" y="500" width="400" height="20" angle="-25"/>
+		<hitbox x="-500" y="500" width="600" height="20" angle="-25"/>
+
+		<hitbox x="-600" y="-200" width="400" height="20" angle="-3"/>
+
+		<npc name="marching band" x="-600" y="700" color="#ffcc66" unless="week://your-new-week">
+			<hitbox x="-200" y="-80" width="400" height="180" angle="14"/>
+			<sprite sprite="street-blockers" type="loop">
+				<anim name="idle" anim="street-blockers" loop="true" fps="12"/>
+			</sprite>
+
+			<line>we're all just blocking the street!</line>
+			<line>never stop blocking the street!</line>
+		</npc>
+
 		<exec>
 			var _x = bg.x; var _y = bg.y;
 			this.remove(bg, true);

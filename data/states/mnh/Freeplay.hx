@@ -1,174 +1,144 @@
-import haxe.ds.StringMap;
-import flixel.util.FlxSpriteUtil;
-import openfl.utils.Assets;
 import flixel.FlxObject;
 import flixel.addons.display.FlxBackdrop;
 import flixel.addons.display.FlxGridOverlay;
-import openfl.ui.Mouse;
-import funkin.backend.chart.Chart;
+import funkin.backend.system.framerate.Framerate;
 import funkin.savedata.FunkinSave;
 import funkin.savedata.HighscoreChange;
-import Xml;
-import Reflect;
- 
-import funkin.backend.utils.AudioAnalyzer;
-import funkin.backend.assets.ModsFolder;
+import funkin.backend.chart.Chart;
+import haxe.ds.StringMap;
+import openfl.ui.Mouse;
+import funkin.menus.ui.effects.WaveEffect;
+import funkin.menus.ui.effects.ColorWaveEffect;
+import flixel.text.FlxBitmapText;
+import flixel.graphics.frames.FlxBitmapFont;
+import funkin.backend.system.Control;
+import funkin.backend.TurboControls;
+import funkin.backend.TurboBasic;
 
-var analyzer:AudioAnalyzer;
-var analyzerLevelsCache:Array<Float>;
-var analyzerTimeCache:Float;
-var songs = [];
-var extrasDown = false;
-var songGroup = new FlxSpriteGroup();
-var miscGroup = new FlxSpriteGroup();
+importScript('data/scripts/forceFPSshadow');
 
-var songMetadata = {
-	size: 240,
-	separator: 20,
-	maxPerRow: 3
-}
+var camOverlay = new FlxCamera();
+var camUnderlay = new FlxCamera();
 
-var cameraTracker:FlxObject = new FlxObject(0, 0, 0, 0);
-var lastPlayed = -1;
-var hoveringSong = -1;
-var camOverlay:FlxCamera = new FlxCamera();
+var camFollow = new FlxObject(0, 0, 0, 0);
+var shit:FunkinSprite;
+var songName = new Alphabet(10, 12, 'song display name', 'silly');
+var songComp = new Alphabet(10, 12, 'song composer(s)', 'silly');
+var score = new Alphabet(10, FlxG.height - 100, '0000000000', 'silly');
+var accuracy = new Alphabet(10, FlxG.height - 50, '100%', 'silly');
+var rankSpr = new FunkinSprite();
+var rankMode;
+var variationName;
+var stars = new FlxSpriteGroup();
+var intendedColor = 0x000000;
 
-var rankStuff = {
-	stars: new FlxSpriteGroup(),
-	score: new FunkinText(),
-	rating: new FunkinText(),
-	rank: new FlxSprite(),
-	mode: new FlxSprite()
-};
+// turbo controls, used in options menu, useful for rpeating keys
+var leftTurboControl = new TurboControls([Control.LEFT]);
+var rightTurboControl = new TurboControls([Control.RIGHT]);
+var upTurboControl = new TurboControls([Control.UP]);
+var downTurboControl = new TurboControls([Control.DOWN]);
+var turboBasics = [leftTurboControl, rightTurboControl, upTurboControl, downTurboControl];
 
-var xtraIndex = -1;
-var varList = ['normal', 'pico'];
-var curVariation = 0;
-var variation = 'normal';
-var metas = ['normal' => new StringMap()];
-var help = new FunkinSprite();
-var whiteSquare = new FunkinSprite();
-var accepted = false;
-var vizbars:FlxSpriteGroup = new FlxSpriteGroup();
-
-function col2rgba(col) {
-	return [
-		((col >> 16) & 0xff) / 255,
-		((col >> 8) & 0xff) / 255,
-		((col >> 0) & 0xff) / 255,
-		1
-	];
-}
-
-var bars = {
-	amount: 24,
-	padding: 14,
-	height: 250
-};
-
+// this is the bg and other graphical pizzazz thats not important
 function create() {
-	FlxG.mouse.visible = true;
+	CoolUtil.playMenuSong();
+	FlxG.sound.music.pitch = 1; // ???
+	FlxG.sound.music.volume = 1;
+	FlxG.save.data.coopselection ??= 1;
+	FlxG.cameras.insert(camUnderlay, 0, false);
+
 	FlxG.cameras.add(camOverlay, false);
-	camOverlay.bgColor = 0x00000000;
+	camOverlay.bgColor = 0;
+	camera.bgColor = 0x00000000;
 
-	cameraTracker.x = FlxG.width * 0.5;
-	cameraTracker.y = FlxG.height * 0.5;
+	camera.follow(camFollow, null, 0.06);
+	camUnderlay.follow(camFollow, null, 0.06);
+	camFollow.screenCenter();
 
-	help.loadGraphic(Paths.image('freeplay/help' + (mobile ? '-mobile' : '')));
-	help.setGraphicSize(FlxG.width, FlxG.height);
-	help.updateHitbox();
-	help.screenCenter();
-	help.scrollFactor.set();
-	help.alpha = 0;
-	help.active = false;
+	if (!Options.lowMemoryMode) shit = new FunkinSprite();
+	if (shit != null) {
+		add(shit);
+		shit.makeSolid(FlxG.width * 1.2, FlxG.height * 1.2, -1);
+		shit.screenCenter();
+		shit.scrollFactor.set(0.1, 0.1);
+		shit.shader = new FunkinShader("
+		// https://www.shadertoy.com/view/lXXXzS 'Cheap Turbulence' by @XorDev
+		// yes this is the one from vs camellia but i couldnt find any other good one so im sorry camellia guys
+		// (i edited it dw)
+		#pragma header
+		uniform float time;
+		void main() {
+			mat2 stupidMat = mat2(9.0, -4.0, 3.0, 7.0) * 0.125;
+			vec2 p = openfl_TextureCoordv * 6.0;
+			for (float i = 0.0; i < 10.0; i++)
+			{
+				p.x += sin(p.y + i + time * 0.3);
+				p *= stupidMat;
+			}
+			vec4 color = sin(p.xyxy * 0.3 + vec4(0.0,1.0,2.0,3.0)) * 0.5 + 0.5;
+			//gl_FragColor = color;
+			float poop = fract(color.r + color.g + color.b);
 
-	songs = loadThemSongs();
-	// unlock skibidi sigma pomni if all song have been 100%
-	// this ones for you jaye
-	if (perfectAll()) {
-		songs.push({
-			name: 'skibidi-sigma-pomni',
-			chars: ['face', 'bf'],
-			locked: false
-		});
+			vec3 ogrgb = openfl_ColorMultiplierv.rgb;
+			vec3 rgb = vec3(ogrgb);
+			rgb -= pow((1.0 - poop) * 2.0, 3.0);
+			rgb.r = clamp(rgb.r * 2.0, 0.0, ogrgb.r);
+			rgb.g = clamp(rgb.g * 2.0, 0.0, ogrgb.g);
+			rgb.b = clamp(rgb.b * 2.0, 0.0, ogrgb.b);
+
+			gl_FragColor = vec4(rgb, 1.0)* openfl_Alphav;
+		}
+		");
+		shit.shader.time = FlxG.random.float(0, 71);
+		shit.blend = BlendMode.OVERLAY;
+		shit.camera = camUnderlay;
+		shit.color = 0x000000;
 	}
 
-	FlxG.camera.bgColor = 0xff777777;
+	add(barTop = new FlxSprite().makeSolid(FlxG.width, Framerate.offset.y = 60, -1));
+	barTop.blend = BlendMode.SUBTRACT;
+	barTop.alpha = 0.5;
+	barTop.camera = camOverlay;
 
-	var shit = new FlxBackdrop(FlxGridOverlay.createGrid(1, 1, 2, 2, true, 0x00ffffff, 0x0dffffff));
-	shit.scale.set(60, 60);
-	shit.updateHitbox();
-	shit.screenCenter();
-	shit.blend = BlendMode.ADD;
-	shit.scrollFactor.set(0.4, 0.4);
-	shit.velocity.y = 16;
-	add(shit);
+	add(songComp).camera = camOverlay;
+	songComp.scale.set(0.4, 0.4);
+	songComp.updateHitbox();
 
-	add(vizbars);
-	for (i in 0...bars.amount) {
-		var bar = new FunkinSprite().makeSolid(((((songMetadata.size + songMetadata.separator) * songMetadata.maxPerRow)) / (bars.amount - 1)) - bars.padding, 1, -1);
-		vizbars.add(bar);
+	songName.x = FlxG.width - songName.width - songName.x;
+	songName.shader = new CustomShader('gradientMap'); // srt wont let me use setColorTransform on alphabet :(
+	songName.shader.mult = 1;
+	songName.shader.black = [1, 1, 1, 1];
+	songName.shader.white = [0, 0, 0, 1];
 
-		bar.origin.y = 1;
-		bar.x = i * (bar.width + bars.padding);
-	}
-	vizbars.screenCenter(0x01);
-	fuck = new Alphabet(50, 50, translate('mnh.fp.title'), 'silly');
-	add(fuck);
+	add(songName).camera = camOverlay;
+	songName.scale.set(0.4, 0.4);
+	songName.updateHitbox();
 
-	import funkin.menus.ui.effects.WaveEffect;
+	add(accuracy);
+	accuracy.scale.set(0.4, 0.3);
+	accuracy.updateHitbox();
+	accuracy.screenCenter(0x01);
 
-	var effect = new WaveEffect(0, 4, 7);
-	effect.speed = 4;
-	fuck.effects.push(effect);
+	add(score);
+	score.scale.set(0.6, 0.6);
+	score.updateHitbox();
+	score.screenCenter(0x01);
 
-	var effect = new WaveEffect(10, 2, 1.01);
-	effect.speed = 0.3;
-	fuck.effects.push(effect);
+	add(rankSpr);
+	rankSpr.loadSprite(Paths.image('freeplay/misc'));
+	rankSpr.addAnim('ranks', 'ranks', 0, false);
+	rankSpr.playAnim('ranks', true);
+	rankSpr.updateHitbox();
 
-	fuck2 = new Alphabet(FlxG.width - 50, 50, translate('mnh.fp.help' + (mobile ? '-mobile' : ''), ['F1']), 'silly');
-	fuck2.alignment = 2;
-	fuck2.scale.set(0.5, 0.5);
-	fuck2.updateHitbox();
-	fuck2.x -= fuck2.width;
-	add(fuck2);
+	rankMode = new FunkinSprite(20, FlxG.height - 120, Paths.image('freeplay/playerlabels'));
+	rankMode.animation.addByPrefix('idle', '_mode-labels', 0, true);
+	rankMode.animation.play('idle', true);
+	rankMode.scale.set(0.7, 0.7);
+	rankMode.updateHitbox();
+	rankMode.antialiasing = true;
+	add(rankMode);
 
-	for (i in [fuck, fuck2]) {
-		var gm = new CustomShader('gradientMap');
-		gm.black = [0, 0, 0, 1];
-		gm.white = [1, 1, 1, 1];
-		gm.mult = 1;
-		i.shader = gm;
-	}
-
-	songOBG = new FlxSprite().makeGraphic(1, 1, -1);
-	songOBG.color = 0xffffff;
-	add(songOBG);
-
-	songBG = new FlxSprite().makeGraphic(1, 1, -1);
-	songBG.color = 0x0;
-	add(songBG);
-
-	resizeSongBG(xtraIndex == 0 ? songs.length : xtraIndex + 1);
-	songBG.updateHitbox();
-	songOBG.updateHitbox();
-
-	whiteSquare.makeSolid(songMetadata.size + (songMetadata.separator * 0.5), songMetadata.size + (songMetadata.separator * 0.5), -1);
-	whiteSquare.alpha = 0;
-	add(whiteSquare);
-
-	add(songGroup);
-
-	add(miscGroup);
-	miscGroup.cameras = [camOverlay];
-
-	var fuckingbg = new FlxSprite();
-	fuckingbg.frames = Paths.getFrames('freeplay/misc');
-	fuckingbg.animation.addByPrefix('idle', 'board', 0, false);
-	fuckingbg.animation.play('idle', true);
-	fuckingbg.updateHitbox();
-	miscGroup.add(fuckingbg);
-
+	add(stars);
 	for (i in 0...10) {
 		var star = new FlxSprite(34 * i, 0);
 		star.frames = Paths.getFrames('freeplay/misc');
@@ -176,562 +146,65 @@ function create() {
 		star.animation.addByPrefix('idle-ex', 'star extreme', 12, true);
 		star.animation.play('idle', true);
 		star.updateHitbox();
-		rankStuff.stars.add(star);
+		stars.add(star);
 
 		star.ID = i + 1;
 	}
+	stars.scrollFactor.set();
+	stars.setPosition(20, FlxG.height - 50);
 
-	rankStuff.stars.setPosition(20, 20);
+	var fontLetters:String = "AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz:1234567890!?,.()-Ññ&\"'+[]/#_|;{}><❤";
+	variationName = new FlxBitmapText(20, FlxG.height - 80, '???',
+		FlxBitmapFont.fromMonospace(Paths.image('results/base/tardlingSpritesheet'), fontLetters, FlxPoint.get(49, 62)));
+	variationName.letterSpacing = -15;
+	variationName.antialiasing = true;
+	add(variationName);
 
-	rankStuff.score.font = rankStuff.rating.font = Paths.font('sillyfont.ttf');
+	for (i in [score, accuracy, rankSpr, rankMode, variationName]) i.scrollFactor.set();
 
-	rankStuff.score.size = 50;
-	rankStuff.score.borderColor = 0xFFffffff;
-	rankStuff.score.borderSize = 3;
-	rankStuff.score.borderQuality = 8;
-	rankStuff.score.antialiasing = true;
-	rankStuff.score.text = '1234567890';
-	rankStuff.score.setPosition(20, 36);
-	rankStuff.score.color = 0;
-	rankStuff.score.fieldWidth = 400;
+	score.effects.push(new WaveEffect(0, 3, 3));
+	score.effects.push(new ColorWaveEffect(0x717171, 0x444444, 2));
 
-	rankStuff.rating.size = 20;
-	rankStuff.rating.color = 0xbbbbbb;
-	rankStuff.rating.antialiasing = true;
-	rankStuff.rating.text = '(12.34%)';
-	rankStuff.rating.fieldWidth = 200;
-	rankStuff.rating.setPosition(fuckingbg.width - 180, 74);
-	rankStuff.rating.alignment = 'center';
-	rankStuff.rating.borderColor = 0xFF333333;
-	rankStuff.rating.borderSize = 3;
-	rankStuff.rating.borderQuality = 8;
+	camera.addShader(new FunkinShader('
+		#pragma header
 
-	rankStuff.rank.frames = Paths.getFrames('freeplay/misc');
-	rankStuff.rank.animation.addByPrefix('ranks', 'ranks', 0, false);
-	rankStuff.rank.animation.play('ranks', true);
-	rankStuff.rank.updateHitbox();
-	rankStuff.rank.setPosition(fuckingbg.width - rankStuff.rank.width - 30, -10);
+		void main() {
+			vec2 uv = openfl_TextureCoordv;
+			vec4 og = flixel_texture2D(bitmap, uv);
+			vec4 color = texture2D(bitmap, uv - vec2(0.0, 0.012));
+			color.rgb = vec3(0.0);
+			color.a *= 0.5;
 
-	rankStuff.mode.frames = Paths.getSparrowAtlas('freeplay/charsel/_playerlabels');
-	rankStuff.mode.animation.addByPrefix('idle', '_mode-labels', 0, true);
-	rankStuff.mode.animation.play('idle', true);
-	rankStuff.mode.x = 15;
-	rankStuff.mode.y = -50;
-	rankStuff.mode.scale.set(0.7, 0.7);
-	rankStuff.mode.updateHitbox();
-	rankStuff.mode.antialiasing = true;
-
-	miscGroup.add(rankStuff.stars);
-	miscGroup.add(rankStuff.score);
-	miscGroup.add(rankStuff.rank);
-	miscGroup.add(rankStuff.rating);
-	miscGroup.add(rankStuff.mode);
-
-	miscGroup.alpha = 0.001;
-	miscGroup.y = FlxG.height - miscGroup.height + 64;
-
-	miscGroup.forEach((_) -> {
-		var a = _;
-		if (a.flixelType == 4) {
-			a.forEach((b) -> {
-				b.antialiasing = true;
-			});
-		} else
-			a.antialiasing = true;
-	});
-
-	/*var modeLabelSpr = new FlxSprite();
-		modeLabelSpr.frames = Paths.getSparrowAtlas('freeplay/charsel/_playerlabels');
-		modeLabelSpr.animation.addByPrefix('idle', '_tab', 12, true);
-		modeLabelSpr.animation.play('idle', true);
-		modeLabelSpr.updateHitbox();
-		modeLabelSpr.x = FlxG.width - modeLabelSpr.width - 40;
-		modeLabelSpr.y = 30;
-		modeLabelSpr.scrollFactor.set(0, 0);
-		add(modeLabelSpr); */
-
-	var songIndex = 0;
-	for (bleh in songs) {
-		try {
-			var def = Chart.loadChartMeta(bleh.name, null, 'normal', true, false);
-
-			for (i in def.difficulties) {
-				// trace('===== before: ' + metas.get(i));
-				if (metas.get(i) == null) {
-					metas.set(i, new StringMap());
-					// trace('added new entry! ' + i);
-				}
-				// trace('====== after: ' + metas.get(i));
-				try {
-					var dat = Chart.loadChartMeta(bleh.name, null, i, true, false);
-					// trace(dat);
-					if (dat != null && metas.get(i) != null) {
-						// trace(dat);
-						metas.get(i).set(bleh.name, dat);
-						if (i != 'normal') {
-							def.metas.set(i, dat);
-						}
-					}
-				} catch (e:Dynamic) {
-					trace(e);
-				}
-			}
-
-			var data = metas.get(variation).get(bleh.name) ?? def;
-			var square = songsquare(data);
-			square.locked = bleh.locked;
-			songGroup.add(square);
-			square.x = ((songMetadata.size + songMetadata.separator) * (songIndex % songMetadata.maxPerRow));
-			square.y = ((songMetadata.size + songMetadata.separator) * Math.floor(songIndex / songMetadata.maxPerRow)) + songMetadata.separator;
-			square.y -= songMetadata.separator;
-			square.ID = songIndex;
-			songIndex += 1;
-
-			square.onClick = function() {
-				if (help.active)
-					return;
-				if (square.locked) {
-					square.shakeAmount += 5;
-					CoolUtil.playMenuSFX(2, 0.7);
-				} else {
-					var mode = FlxG.save.data.coopselection;
-					if (data.difficulties.indexOf(variation) != -1 && !accepted) {
-						Mouse.cursor = 'arrow';
-						PlayState.loadSong(data.name, variation, null /* for now we dont have variations */, (mode == 0) || (mode == 2), mode > 1);
-						PlayState.SONG.meta = metas.get(variation).get(data.name); // Bruhhh
-						forceTween().tween(FlxG.sound.music, {pitch: 0}, 0.2);
-						var hah = new FunkinSprite();
-						hah.makeSolid(FlxG.width, FlxG.height, 0xffffffff);
-						hah.blend = BlendMode.SUBTRACT;
-						hah.screenCenter();
-						hah.cameras = [camOverlay];
-						add(hah);
-						hah.alpha = 0;
-						// trace(PlayState.SONG.meta);
-						forceTween().tween(hah, {alpha: 1}, 0.3, {
-							onComplete: (_) -> {
-								FlxG.switchState(new PlayState());
-							}
-						});
-						accepted = true;
-					}
-				}
-			};
-			square.onOverlap = function() {
-				hoveringSong = -1;
-				if (help.active)
-					return;
-				if (bleh.name != '--extras') {
-					hoveringSong = square.ID;
-					if (whiteSquare.alpha <= 0) {
-						whiteSquare.setPosition(square.x - 5, square.y - 5);
-					}
-					var mode = FlxG.save.data.coopselection;
-					var changes = [];
-					if ((mode == 0) || (mode == 2))
-						changes.push(HighscoreChange.COpponentMode);
-					if (mode > 1)
-						changes.push(HighscoreChange.CCoopMode);
-					var saveData = FunkinSave.getSongHighscore(bleh.name, variation, null, changes);
-					rankStuff.score.text = saveData.score;
-					rankStuff.rating.text = '(' + CoolUtil.quantize(saveData.accuracy * 100, 100) + '%)';
-					rankStuff.mode.animation.curAnim.curFrame = mode;
-					miscGroup.alpha = 1;
-
-					var data = metas.get(variation)?.get(bleh.name) ?? def;
-					// trace(metas.get(variation));
-
-					updateStars(data.customValues == null ? 0 : (Std.parseInt(data.customValues.stars ?? 0)));
-					updateRank(saveData.accuracy);
-				} else {
-					hoveringSong = -2;
-				}
-				Mouse.cursor = 'button';
-				square.shakeAmount += 1.3;
-				CoolUtil.playMenuSFX(0, square.locked ? 0.1 : 0.7).pitch = FlxG.random.float(0.95, 1.05);
-			};
-			square.onExit = function() {
-				hoveringSong = -1;
-				Mouse.cursor = 'arrow';
-			};
-
-			if (xtraIndex != 0) {
-				square.visible = square.ID <= xtraIndex;
-			}
-		} catch (e:Dynamic) {
-			// trace(e);
+			gl_FragColor = mix(color, og, og.a);
 		}
-		updateExtrasColor(xtraIndex);
-	}
-	// trace(metas);
+	'));
 
-	songGroup.screenCenter();
-	songGroup.y = (FlxG.height - songMetadata.size) / 2;
-	songBG.setPosition(songGroup.x - songMetadata.separator, songGroup.y - songMetadata.separator);
-	songOBG.setPosition(songBG.x - 7, songBG.y - 7);
-
-	var square = songGroup.members[xtraIndex];
-
-	// square.setColor(0x2eaeac);
-	if (square != null) {
-		square.playSprite.angle = 90;
-		// square.playSprite.offset.y = -20;
-
-		square.onClick = function() {
-			extrasDown = !extrasDown;
-
-			square.playSprite.flipX = extrasDown;
-
-			songGroup.forEach(function(square) {
-				if (square.ID > xtraIndex) {
-					square.visible = extrasDown;
-				}
-				square.shakeAmount = 5;
-			});
-
-			resizeSongBG(xtraIndex + 1 + (mobile ? 1 : 0));
-
-			if (extrasDown) {
-				cameraTracker.y += 100;
-				resizeSongBG(songGroup.length + (mobile ? 1 : 0));
-			}
-
-			FlxG.sound.play(Paths.sound('pixel/clickText'), 0.7);
-		};
+	for (basic in turboBasics) {
+		basic.delay = 0.4;
+		basic.interval = 0.1;
 	}
 
-	FlxG.camera.follow(cameraTracker, null, 0.07);
-	help.camera = camOverlay;
-	add(help);
-	FlxG.save.data.coopselection = 1; // 0: opp, 1: solo, 2: co-op, 3: co-op (switch)
-
-	CoolUtil.playMenuSong();
-	FlxG.sound.music.pitch = 1; // ???
-
-	analyzer = new AudioAnalyzer(FlxG.sound.music, 1024);
+	FlxG.stage.__transparent = false;
 }
-
-function destroy() {
-	Mouse.cursor = 'arrow';
-}
-
-function resizeSongBG(num) {
-	songBG.scale.set(Math.min(num, songMetadata.maxPerRow) * (songMetadata.size + songMetadata.separator) + songMetadata.separator,
-		((songMetadata.size + songMetadata.separator) * (num == 0 ? 1 : Math.ceil(num / songMetadata.maxPerRow))) + songMetadata.separator);
-	songBG.updateHitbox();
-
-	songOBG.scale.set(songBG.scale.x + 14, songBG.scale.y + 14);
-	songOBG.updateHitbox();
-}
-
-function updateExtrasColor(dix) {
-	var color = '#2eaeac';
-	switch (variation) {
-		case 'pico':
-			color = '#cefa71';
-	}
-	if (songGroup.members[dix] != null)
-		songGroup.members[dix].setColor(CoolUtil.getColorFromDynamic(color));
-}
-
-function shouldDo(node, act) {
-	var idk = node.get(act);
-
-	if (idk == 'true')
-		return true; // whats the point
-
-	if (StringTools.startsWith(idk, 'score.')) {
-		var saveData = FunkinSave.getSongHighscore(idk.split('score.')[1], variation, null, []);
-		if (saveData.score == 0)
-			return true;
-	}
-
-	return false;
-}
-
-function loadThemSongs() {
-	var sogs = [
-		{
-			name: 'question-mark',
-			chars: ['betpo', 'bf'],
-			locked: false
-		}
-	];
-	try {
-		var bleh = CoolUtil.coolTextFile(Paths.txt('weeks/weeks'));
-		bleh.push('extras');
-
-		sogs.shift();
-
-		for (i in bleh) {
-			if (i == 'extras') {
-				sogs.push({
-					name: '--extras',
-					chars: ['face', 'bf'],
-					locked: false
-				});
-				xtraIndex = sogs.length - 1;
-
-				var contents = getAddonFileContents(Paths.xml('weeks/weeks/extras'));
-				for (i in contents) {
-					var xml = Xml.parse(i).firstElement();
-
-					for (node in xml.elementsNamed('song')) {
-						if (!shouldDo(node, 'hide')) {
-							sogs.push({
-								name: StringTools.trim(node.firstChild().nodeValue),
-								locked: shouldDo(node, 'locked'),
-								chars: node.get('chars')?.split(',') ?? ['face', 'bf']
-							});
-						}
-					}
-				}
-				continue;
-			}
-
-			var path = Paths.xml('weeks/weeks/' + i + '/LIB_' + ModsFolder.currentModFolder);
-			if (Assets.exists(path)) {
-				var xml = Xml.parse(Assets.getText(path)).firstElement();
-
-				for (node in xml.elementsNamed('song')) {
-					if (!shouldDo(node, 'hide')) {
-						sogs.push({
-							name: StringTools.trim(node.firstChild().nodeValue),
-							locked: shouldDo(node, 'locked'),
-							chars: node.get('chars')?.split(',') ?? ['face', 'bf']
-						});
-					}
-				}
-			}
-		}
-	} catch (e:Dynamic) {
-		trace(e);
-	}
-
-	return sogs;
-}
-
-function perfectAll() {
-	var blacklisted = ['--extras', '--back', 'skibidi-sigma-pomni'];
-	for (i in songs) {
-		if (blacklisted.indexOf(i.name) != -1)
-			continue;
-		if (FunkinSave.getSongHighscore(i.name, 'normal', null, []).accuracy < 1) {
-			return false;
-			break;
-		}
-	}
-	return true;
-}
-
-var scrollSpeed = 600;
-var charsToUse = ['face', 'bf'];
-var time = 0.0;
-var prevY = null;
-var diff = 0;
-var offsetY = null;
-var overlappingSquare = false;
-var trackedHelpActive = false;
-var oob = false;
-
-function getChangesAvailable(s) {
-	var song = metas.get(variation).get(songs[s].name);
-	var res = [];
-	if (song.opponentModeAllowed)
-		res.push(HighscoreChange.COpponentMode);
-	if (song.coopAllowed)
-		res.push(HighscoreChange.CCoopMode);
-	return res;
-}
-
-// hi jaye
-function doSwipeBullshit(touch) {
-	if (!(touch.pressed || touch.justReleased))
-		return;
-	var pos = touchPos(touch);
-	if (touch.justPressed) {
-		prevY = pos.y;
-		if (offsetY != null)
-			offsetY = camera.scroll.y + (camera.height * 0.5) - cameraTracker.y;
-	}
-	var _diff = prevY - pos.y;
-	if (Math.abs(_diff) >= 1)
-		diff = _diff;
-
-	if (trackedHelpActive == help.active) {
-		if (!overlappingSquare) {
-			cameraTracker.y += (_diff) * (oob ? 0.4 : 1.0);
-			if (touch.pressed) {
-				camera.followEnabled = false;
-				camera.scroll.y = (cameraTracker.y - (camera.height * 0.5));
-				if (offsetY != null)
-					camera.scroll.y += offsetY;
-			}
-		} else {
-			prevY = offsetY = null;
-		}
-		if (touch.justReleased) {
-			if (!overlappingSquare && (diff == _diff))
-				cameraTracker.y += diff / camera.followLerp;
-			offsetY = 0;
-			overlappingSquare = false;
-			camera.followEnabled = true;
-		}
-	}
-
-	prevY = pos.y;
-}
-
-var disableBounding = false;
-
-function checkOverlapSquare(touch) {
-	if (!(touch.pressed || touch.justReleased))
-		return;
-	if (touch.pressed) {
-		disableBounding = true;
-		if (hoveringSong != -1 && !overlappingSquare) {
-			overlappingSquare = true;
-		}
-	} else {
-		overlappingSquare = false;
+function updateRank(acc) {
+	var real = acc * 100;
+	var rank = rankSpr.animation.curAnim;
+	rank.curFrame = 0;
+	if (real > 0) {
+		rank.curFrame = 1; // loss
+		if (real >= 69)
+			rank.curFrame = 2; // good
+		if (real >= 80)
+			rank.curFrame = 3; // great
+		if (real >= 90)
+			rank.curFrame = 4; // excellent
+		if (real >= 99)
+			rank.curFrame = 5; // perfect
+		if (real >= 100)
+			rank.curFrame = 6; // perfect+
 	}
 }
-
-function update(elapsed) {
-	time += elapsed;
-	FlxG.camera.bgColor = FlxColor.fromHSB(time * 50, 0.3, 0.4);
-	fuck.shader.black = fuck2.shader.black = col2rgba(FlxColor.fromHSB(time * 50, 0.3, 1));
-	fuck.shader.white = fuck2.shader.white = col2rgba(FlxColor.fromHSB(time * 50, 2, 0.5));
-	trackedHelpActive = help.active;
-
-	if (FlxG.keys.justPressed.F1 || (mobile && FlxG.mouse.justReleased && FlxG.mouse.y <= 200)) {
-		help.active = !help.active;
-		// trace('burp');
-	}
-	help.alpha = lerp(help.alpha, help.active ? 1 : 0, 0.3);
-
-	if (help.active)
-		return;
-
-	if (controls.BACK) {
-		FlxG.switchState(new MainMenuState());
-		persistentUpdate = false;
-		Mouse.cursor = 'arrow';
-	}
-	if (controls.CHANGE_MODE && hoveringSong > -1) {
-		charsToUse = getCharactersFromSong(hoveringSong);
-
-		var ch = getChangesAvailable(hoveringSong);
-		if (ch.length < 1) {
-			songGroup.members[hoveringSong].shakeAmount += 3;
-		} else {
-			persistentUpdate = false;
-			Mouse.cursor = 'arrow';
-		}
-
-		var test = new ModSubState('mnh/SideSelect', {chars: charsToUse, changes: ch});
-		openSubState(test);
-	}
-	if (hoveringSong < 0) {
-		miscGroup.alpha -= elapsed * 5;
-	}
-	whiteSquare.alpha -= elapsed * 4;
-	var square = songGroup.members[hoveringSong];
-	if (square != null) {
-		var targetX = square.x + (square.width - whiteSquare.width) * 0.5;
-		var targetY = square.y + (square.height - whiteSquare.height) * 0.5;
-		whiteSquare.x = lerp(whiteSquare.x, targetX, 1 / 3);
-		whiteSquare.y = lerp(whiteSquare.y, targetY, 1 / 3);
-		whiteSquare.scale.x = whiteSquare.width + Math.abs(whiteSquare.x - targetX);
-		whiteSquare.scale.y = whiteSquare.height + Math.abs(whiteSquare.y - targetY);
-		whiteSquare.angle = square.angle;
-		whiteSquare.alpha = 1;
-	}
-
-	disableBounding = false;
-	if (mobile) {
-		for (touch in FlxG.touches.list) {
-			checkOverlapSquare(touch);
-		}
-	} else {
-		checkOverlapSquare(FlxG.mouse);
-	}
-	// trace(overlappingSquare);
-	var maxH = extrasDown ? songGroup.height - (songMetadata.size * 0.5) : (songGroup.members[xtraIndex]?.y ?? 0) - (songMetadata.size * 0.5);
-	if (!disableBounding) {
-		cameraTracker.y = FlxMath.bound(cameraTracker.y, camera.height * 0.5, songGroup.y + maxH);
-	}
-	oob = (cameraTracker.y < (camera.height * 0.5)) || (cameraTracker.y > (songGroup.y + maxH));
-	if (controls.UP)
-		cameraTracker.y -= elapsed * scrollSpeed;
-	if (controls.DOWN)
-		cameraTracker.y += elapsed * scrollSpeed;
-
-	if (FlxG.keys.justPressed.HOME) {
-		cameraTracker.y = camera.height * 0.5;
-	} else if (FlxG.keys.justPressed.END) {
-		cameraTracker.y = songGroup.y + maxH;
-	}
-
-	cameraTracker.y += FlxG.mouse.wheel * (scrollSpeed * -0.1);
-
-	if (mobile) {
-		for (touch in FlxG.touches.list) {
-			doSwipeBullshit(touch);
-		}
-	} else {
-		camera.targetOffset.set(((FlxG.mouse.x - (camera.width * 0.5)) * 0.01), ((FlxG.mouse.y - (camera.height * 0.5)) * 0.01));
-		doSwipeBullshit(FlxG.mouse); // they share almost the same properties
-	}
-
-	if (controls.getJustPressed('switchvar')) {
-		variation = varList[FlxMath.wrap(++curVariation, 0, varList.length - 1)];
-		CoolUtil.playMenuSFX(5, 0.6);
-		updateExtrasColor(xtraIndex);
-		songGroup.forEach(function(square) {
-			square.shakeAmount = 5;
-			if (square.ID != xtraIndex) {
-				square.locked = songs[square.ID].locked;
-				var targetMeta = metas.get(variation).get(songs[square.ID].name);
-				if (targetMeta == null) {
-					square.locked = true;
-				} else {
-					square.setColor(CoolUtil.getColorFromDynamic(targetMeta.color));
-				}
-			}
-		});
-		if (hoveringSong >= 0) {
-			songGroup.members[hoveringSong].onOverlap();
-		}
-	}
-	if (analyzer != null && FlxG.sound.music.playing) {
-		var time = FlxG.sound.music.time;
-		analyzerLevelsCache = analyzer.getLevels(time, FlxG.sound.music.calcTransformVolume(), vizbars.group.members.length, analyzerLevelsCache,
-			CoolUtil.getFPSRatio(0.2), -30, 0, 100, 24000);
-	} else {
-		if (analyzerLevelsCache == null)
-			analyzerLevelsCache = [];
-		analyzerLevelsCache.resize(vizbars.group.members.length);
-		// for (i in 0...analyzerLevelsCache.length) analyzerLevelsCache[i] = 0;
-	}
-
-	songOBG.color = FlxColor.fromHSB(time * 50, 0.2, 1);
-	for (k => v in vizbars.group.members) {
-		v.scale.y = analyzerLevelsCache[k] * bars.height;
-		v.color = songOBG.color;
-		v.y = songOBG.y;
-	}
-}
-
-function songsquare(data) {
-	var squa = new SongSquare(0, 0, null, data);
-	squa.mobile = mobile;
-	squa.group = songGroup;
-	return squa;
-}
-
 function updateStars(count) {
-	var stars = rankStuff.stars;
 	for (star in stars.members) {
 		if (count > 10) {
 			star.animation.play('idle');
@@ -751,217 +224,658 @@ function updateStars(count) {
 		}
 	}
 }
-
-function updateRank(acc) {
-	var real = acc * 100;
-	var rank = rankStuff.rank.animation.curAnim;
-	rank.curFrame = 0;
-	if (real > 0) {
-		rank.curFrame = 1; // loss
-		if (real >= 69)
-			rank.curFrame = 2; // good
-		if (real >= 80)
-			rank.curFrame = 3; // great
-		if (real >= 90)
-			rank.curFrame = 4; // excellent
-		if (real >= 99)
-			rank.curFrame = 5; // perfect
-		if (real >= 100)
-			rank.curFrame = 6; // perfect+
+var curColor = 0x000000;
+function postUpdate(elapsed) {
+	curColor = FlxColor.interpolate(
+		curColor & 0xffffff + 0xff000000,
+		intendedColor & 0xffffff + 0xff000000,
+		elapsed * 3
+	);
+	if (shit != null) {
+		shit.shader.time = timer;
+		shit.color = curColor;
 	}
+	camUnderlay.bgColor = FlxColor.interpolate(curColor & 0xffffff + 0xff000000, 0xff000000, 0.5);
+	var mouse = touchPos(FlxG.mouse);
+	camera.targetOffset.set((mouse.x - camera.width) * 0.01, (mouse.y - camera.height) * 0.01);
+	// workaround
+	if (enableControls) Framerate.offset.y = lerp(Framerate.offset.y, barTop.height, 0.2);
+	firstFrame = false;
 }
-
 function destroy() {
-	FlxG.camera.bgColor = 0;
-	FlxG.save.data.coopselection = null;
+	Framerate.offset.y = 0;
+
+	for (basic in turboBasics) basic.destroy();
 }
 
-function getCharactersFromSong(index) {
-	return songs[index].chars ?? ['face', 'bf'];
-}
 
-class SongSquare extends flixel.FlxSprite {
-	public var playSprite:FlxSprite;
-	public var overlaySprite:FlxSprite;
-	public var locked:Bool = false;
-	public var group:FlxSpriteGroup;
-	public var onClick:Void->Void;
-	public var onOverlap:Void->Void;
-	public var onExit:Void->Void;
 
-	public var playingSong:Bool = false;
-	public var initialColor = 0x666666;
 
-	public var shakeAmount = 0;
-	public var initialOffsets = {x: 0, y: 0};
 
-	public var gm:CustomShader;
 
-	// bandaid fix
-	public var mobile = false;
 
-	public function new(blehx, blehy, blehgraph, data) {
-		super();
 
-		var image = Paths.image('freeplay/defaultImage'); // Paths.image('freeplay/songs/' + song.toLowerCase());
-		if (Assets.exists('images/freeplay/songs/' + data.name.toLowerCase() + '.png')) {
-			// trace('ayo i found ' + song);
-			image = Paths.image('freeplay/songs/' + data.name.toLowerCase());
-		}
-		loadGraphic(image);
-		setGraphicSize(songMetadata.size);
-		antialiasing = true;
 
-		updateHitbox();
 
-		playSprite = doPlayThing();
 
-		overlaySprite = new FlxSprite().loadGraphic(Paths.image('freeplay/lock'));
-		overlaySprite.setGraphicSize(songMetadata.size);
-		overlaySprite.updateHitbox();
-		overlaySprite.antialiasing = true;
 
-		setColor(CoolUtil.getColorFromDynamic(data.color));
 
-		initialOffsets = {x: 0, y: 0};
+
+
+// the actual important stuff
+var songList;
+var songListNames = [];
+var songTiles = new FlxSpriteGroup();
+var songTileSize = 150;
+var songTileSep = 12;
+var songTileWrap = 3;
+var variation = 'normal';
+var variationList = ['normal'];
+var curVariation = 0;
+var metas = ['normal' => new StringMap()];
+var cursor = new FunkinSprite();
+var songBG = new FunkinSprite();
+var songBGOutline = new FunkinSprite(); // ughhh
+var cursorTileX:Int = 0;
+var cursorTileY:Int = 0;
+var changes = [];
+var lockShader = new FunkinShader("
+#pragma header
+uniform float time = 0;
+uniform sampler2D lockTexture;
+void main() {
+	vec2 oguv = openfl_TextureCoordv;
+	vec2 uv = oguv + vec2(cos(time), sin(time)) * 0.1;
+	//uv += vec2(cos((uv.x + time) * 12.0), sin((uv.y + time) * 10.0)) * 0.03;
+	uv.x += sin((uv.y - uv.x) * 10.0 * sin(uv.y) + time) * 0.2;
+	uv.y += cos((uv.x - uv.y) * 10.0 * cos(uv.x) + time) * 0.2;
+	gl_FragColor = flixel_texture2D(bitmap, fract(uv));
+
+	vec2 border = vec2(abs(oguv.x - 0.5), abs(oguv.y - 0.5)) * 2.0;
+	if (border.x < 0.95 && border.y < 0.95) {
+		float gridSize = 18.0;
+		vec2 cuv = floor(fract(oguv + time * 0.35) * gridSize) / gridSize;
+		float checker = clamp(
+			sign(
+				sin(
+					(cuv.y + cuv.x) * gridSize
+				) + cos(
+					(cuv.x - cuv.y) * gridSize
+				)
+			),
+		0.0, 1.0);
+		vec4 lockThing = texture2D(lockTexture, oguv + vec2(0.0, cos(time * 3.0) * 0.02));
+		vec3 mult = openfl_ColorMultiplierv.rgb;
+		gl_FragColor.rgb = mix(
+			clamp(gl_FragColor.rgb - 0.7 + (checker * 0.3), 0.0, 1.0),
+			lockThing.rgb * mat3(
+				mult.r, min(mix(mult.r, 1.0, 0.7) * 3.0 - 1.5, 1.0), max(0.0, mult.r - 0.6) * 1.2,
+				mult.g, min(mix(mult.g, 1.0, 0.7) * 3.0 - 1.5, 1.0), max(0.0, mult.g - 0.6) * 1.2, 
+				mult.b, min(mix(mult.b, 1.0, 0.7) * 3.0 - 1.5, 1.0), max(0.0, mult.b - 0.6) * 1.2
+			),
+			lockThing.a
+		);
 	}
+}
+");
+var lockTexture = lockShader.data.lockTexture;
+lockTexture.input = Assets.getBitmapData(Paths.image('freeplay/lock'));
+lockTexture.filter = 0; // linear
+lockShader.time = 0;
+function postCreate() {
+	add(songBGOutline);
+	add(songBG);
+	songBGOutline.makeSolid(1, 1, -1);
+	songBG.makeSolid(1, 1, -1);
+	songBG.color = 0;
 
-	var __overlapped = false;
-
-	public var __lastlock = false;
-
-	public override function update(elapsed:Float) {
-		super.update(elapsed);
-		if (!visible)
-			return;
-
-		shakeAmount = FlxMath.lerp(shakeAmount, 0, elapsed * 6);
-
-		frameOffset.set(FlxG.random.float(-shakeAmount, shakeAmount), FlxG.random.float(-shakeAmount, shakeAmount));
-		frameOffset.x /= scale.x;
-		frameOffset.y /= scale.y;
-		angle = FlxG.random.float(-shakeAmount, shakeAmount) * 0.3;
-
-		playSprite.x = this.x - (frameOffset.x * scale.x) + (this.width - playSprite.width) * 0.5;
-		playSprite.y = this.y - (frameOffset.y * scale.y) + (this.height - playSprite.height) * 0.5;
-		playSprite.visible = false;
-		if (!accepted) {
-			if (FlxG.mouse.overlaps(this)) {
-				if (onOverlap != null && !__overlapped) {
-					onOverlap();
-					__overlapped = true;
-				}
-				if (!locked) {
-					playSprite.visible = true;
-				}
-				if (mobile ? FlxG.mouse.justReleased : FlxG.mouse.justPressed)
-					if (onClick != null)
-						onClick();
-			} else {
-				if (__overlapped) {
-					__overlapped = false;
-					if (onExit != null) {
-						onExit();
+	add(cursor);
+	add(songTiles);
+	songList = loadSongs();
+	if (perfectAll()) {
+		songList.push({
+			name: '!extras/skibidi-sigma-pomni',
+			locked: false,
+			chars: ['face', 'bf']
+		});
+	}
+	for (o => i in songList) {
+		var x = Math.floor(o / songTileWrap);
+		var y = o % songTileWrap;
+		var def = Chart.loadChartMeta(i.name, null, 'normal', true, false);
+		for (j in def.difficulties) {
+			final id = j.toLowerCase();
+			if (metas.get(id) == null) {
+				metas.set(id, new StringMap());
+				variationList.push(id);
+			}
+			try {
+				var dat = Chart.loadChartMeta(i.name, null, j, true, false);
+				if (dat != null && metas.get(id) != null) {
+					metas.get(id).set(i.name, dat);
+					if (id != 'normal') {
+						def.metas.set(id, dat);
 					}
 				}
+			} catch (e:Dynamic) {
+				trace(e);
 			}
 		}
-		overlaySprite.x = this.x - (frameOffset.x * scale.x);
-		overlaySprite.y = this.y - (frameOffset.y * scale.y);
-		overlaySprite.angle = angle;
+		var data = metas.get(variation).get(i.name) ?? def;
+		var imagePath = Paths.image('freeplay/songs/' + i.name);
+		if (!Assets.exists(imagePath)) imagePath = Paths.image('freeplay/defaultImage');
+		var a = new FunkinSprite(x * (songTileSize + songTileSep), y * (songTileSize + songTileSep), imagePath);
+		a.antialiasing = true;
+		a.setGraphicSize(songTileSize, songTileSize);
+		a.updateHitbox();
+		songTiles.add(a);
 
-		if (__lastlock != locked) {
-			__lastlock = locked;
-			// trace('blah! ' + locked);
-			setColor(initialColor);
+		a.name = i.name;
+		a.extra['defaultData'] = data;
+		a.extra['cursorX'] = x;
+		a.extra['cursorY'] = y;
+		a.extra['shakeAmount'] = 0;
+		a.ID = o;
+	}
+
+	songTiles.screenCenter(0x10);
+	songTiles.y -= 30;
+
+	cursor.makeSolid(songTileSize + songTileSep, songTileSize + songTileSep, -1);
+	cursor.offset.x += (songTileSep * 0.5);
+	cursor.offset.y += (songTileSep * 0.5);
+	cursor.setPosition(songTiles.x, songTiles.y);
+	cursor.blend = BlendMode.HARDLIGHT;
+
+	songBG.scale.set(
+		(songTileSize + songTileSep) * (1 + Math.floor((songList.length - 1) / songTileWrap)) + songTileSep,
+		(songTileSize + songTileSep) * Math.min(songTileWrap, songList.length) + songTileSep
+	);
+	songBG.updateHitbox();
+	songBG.setPosition(songTiles.x - songTileSep, songTiles.y - songTileSep);
+
+	songBGOutline.scale.set(
+		songBG.scale.x + 6,
+		songBG.scale.y + 6
+	);
+	songBGOutline.updateHitbox();
+	songBGOutline.setPosition(songTiles.x - songTileSep - 3, songTiles.y - songTileSep - 3);
+	songBG.blend = BlendMode.ERASE; // here it works cus the camera has shader, otherwise it leaves a hole in the window
+	songBG.alpha = 0.4;
+
+	var lastIndex = songListNames.indexOf(Options.freeplayLastSong);
+	if (lastIndex < 0) lastIndex = 0;
+	cursorTileX = Math.floor(lastIndex / songTileWrap);
+	cursorTileY = lastIndex % songTileWrap;
+
+	curVariation = variationList.indexOf(variation = Options.freeplayLastDifficulty);
+	if (curVariation == -1) {
+		Options.freeplayLastDifficulty = variation = 'normal';
+		curVariation = 0;
+	}
+	updateTileUnlock(variation, true);
+	changeSelection(0, 0);
+
+	Mouse.cursor = 'arrow';
+}
+function shouldDo(node, act) {
+	var idk = node.get(act);
+
+	if (idk == 'true')
+		return true; // whats the point
+
+	var prefix = node?.parent?.get('prefix') ?? '';
+	if (StringTools.startsWith(idk, 'score.')) {
+		var saveData = FunkinSave.getSongHighscore(prefix + idk.split('score.')[1], variation, null, []);
+		if (saveData.score == 0)
+			return true;
+	}
+
+	return false;
+}
+import funkin.backend.assets.ModsFolder;
+import funkin.menus.StoryWeeklist;
+import funkin.backend.week.Week;
+function loadSongs() {
+	var _weeks = CoolUtil.coolTextFile(Paths.txt('weeks/weeks/LIB_' + ModsFolder.currentModFolder));
+
+	var bleh = StoryWeeklist.get().weeks;
+	var extras = Week.loadWeek('extras/LIB_' + ModsFolder.currentModFolder, false);
+	if (extras != null) bleh.insert(_weeks.length, extras);
+	//bleh.push('extras');
+	var array = [];
+	for (i in bleh) {
+		var xml = i.xml;
+		
+		for (node in xml.elementsNamed('song')) {
+			var songName = StringTools.trim(StringTools.trim(node.firstChild().nodeValue));
+			if (xml.get('prefix') != null) songName = xml.get('prefix') + songName;
+			if (!shouldDo(node, 'hide')) {
+				array.push({
+					name: songName,
+					locked: shouldDo(node, 'locked'),
+					chars: node.get('chars')?.split(',') ?? ['face', 'bf']
+				});
+				songListNames.push(songName);
+			}
+		}
+	}
+	return array;
+}
+var timer = 0;
+var powerMode = false;
+var reqCursor = 'arrow';
+var firstFrame = true;
+var enableControls = true;
+function update(elapsed) {
+	var elapsed = elapsed;
+
+	timer += elapsed;
+	lockShader.time = timer;
+	cursor.color = songBGOutline.color = FlxColor.add(curColor, FlxColor.fromHSB(0, 0, 0.3 + Math.sin(timer) * 0.2));
+	//cursor.alpha = 0.8 + Math.sin(timer * 5) * 0.2;
+	songBGOutline.scale.set(
+		songBG.scale.x + 6 + (FlxG.sound.music.amplitude * 15),
+		songBG.scale.y + 6 + (FlxG.sound.music.amplitude * 15)
+	);
+
+	reqCursor = 'arrow';
+	var justPressedSong = false;
+
+	if (enableControls) {
+		for (basic in turboBasics) {
+			basic.update(elapsed);
+		}
+		var anyKeyHit = false;
+		songTiles.forEach((t) -> {
+			if (CoolUtil.mouseOverlaps(t)) {
+				reqCursor = 'button';
+				if (FlxG.mouse.justPressed && (cursorTileX != t.extra['cursorX'] || cursorTileY != t.extra['cursorY'])) {
+					if (powerMode) boundCheck();
+					changeSelection(t.extra['cursorX'] - cursorTileX,  t.extra['cursorY'] - cursorTileY);
+					justPressedSong = true;
+				}
+			}
+		});
+		if (!powerMode && FlxG.mouse.wheel != 0) {
+			changeSelection(
+				FlxG.keys.pressed.SHIFT ? 0 : -FlxG.mouse.wheel, 
+				FlxG.keys.pressed.SHIFT ? -FlxG.mouse.wheel : 0
+			);
+		}
+		if (leftTurboControl.activated)  { anyKeyHit = true; changeSelection(-1,  0); }
+		if (rightTurboControl.activated) { anyKeyHit = true; changeSelection( 1,  0); }
+		if (upTurboControl.activated) 	 { anyKeyHit = true; changeSelection( 0, -1); }
+		if (downTurboControl.activated)  { anyKeyHit = true; changeSelection( 0,  1); }
+		if (anyKeyHit) {
+			if (powerMode) boundCheck();
+			justPressedSong = true;
+		}
+	}
+	cursor.setPosition(
+		lerp(cursor.x, cursorTileX * (songTileSize + songTileSep) + songTiles.x, 0.4),
+		lerp(cursor.y, cursorTileY * (songTileSize + songTileSep) + songTiles.y, 0.4)
+	);
+
+	songTiles.forEach((t) -> {
+		var scale = 1;
+		if (cursorTileX == t.extra['cursorX'] && cursorTileY == t.extra['cursorY']) {
+			scale = 1.05;
+			if (reversing && (t.blend == null)) {
+				t.blend = FlxG.random.getObject(blelele);
+			}
+		}
+		t.scale.x = lerp(t.scale.x, (songTileSize * scale) / t.frameWidth, 0.2);
+		t.scale.y = lerp(t.scale.y, (songTileSize * scale) / t.frameHeight, 0.2);
+
+		t.extra['shakeAmount'] = lerp(t.extra['shakeAmount'], 0, 0.1);
+		t.frameOffset.x = lerp(t.frameOffset.x, FlxG.random.float(-1, 1) * t.extra['shakeAmount'] / t.scale.x, 0.6);
+		t.frameOffset.y = lerp(t.frameOffset.y, FlxG.random.float(-1, 1) * t.extra['shakeAmount'] / t.scale.y, 0.6);
+		t.angle = lerp(t.angle, FlxG.random.float(-1, 1) * t.extra['shakeAmount'] * 0.4, 0.3);
+	});
+
+	if (CoolUtil.mouseOverlaps(variationName, camOverlay) || CoolUtil.mouseOverlaps(rankMode, camOverlay)) {
+		reqCursor = 'button';
+	}
+	var hoveringSong = (cursorTileX * songTileWrap) + cursorTileY;
+	if (!powerMode) {
+		if (controls.getJustPressed('switchvar') || (CoolUtil.mouseOverlaps(variationName, camOverlay) && FlxG.mouse.justPressed)) {
+			updateTileUnlock(variation = variationList[FlxMath.wrap(++curVariation, 0, variationList.length - 1)], false);
+			changeSelection(0, 0);
+		}
+
+		if (firstFrame || (rankMode.globalCurFrame != FlxG.save.data.coopselection)) {
+			var mode = FlxG.save.data.coopselection;
+			rankMode.globalCurFrame = mode;
+			refreshModeChanges();
+
+			changeSelection(0, 0);
+		}
+		if ((songTiles.members[hoveringSong] != null) && (controls.CHANGE_MODE
+		|| (CoolUtil.mouseOverlaps(songTiles.members[hoveringSong], camera) && FlxG.mouse.justPressedMiddle)
+		|| (CoolUtil.mouseOverlaps(rankMode, camOverlay) && FlxG.mouse.justPressed))) {
+			if (songTiles.members[hoveringSong].extra['locked'] || getChangesAvailable(hoveringSong).length < 1) {
+				songTiles.members[hoveringSong].extra['shakeAmount'] += 3;
+				CoolUtil.playMenuSFX(2);
+			} else {
+				persistentUpdate = false;
+				persistentDraw = false;
+				Mouse.cursor = 'arrow';
+				var test = new ModSubState('mnh/SideSelect', {
+					chars: getCharactersFromSong(hoveringSong),
+					changes: getChangesAvailable(hoveringSong)
+				});
+				openSubState(test);
+			}
 		}
 	}
 
-	public var useShader:Bool = !mobile;
+	camFollow.x = (cursorTileX * (songTileSize + songTileSep)) + songTiles.x + cursor.width * 0.5;
+	if (cursor.x < (songTiles.x - 600) && !powerMode) {
+		powerMode = true;
+		FlxG.sound.play(Paths.sound('editors/delete'));
+		intendedColor = 0x717171;
+		FlxG.sound.music.volume = 0;
+		for (basic in turboBasics) {
+			basic.delay = 999999999;
+			basic.interval = 0.001;
+		}
+	}
 
-	public function setColor(col) {
-		initialColor = col;
-		var luminance = getLuminance(col);
-		var brightestLuminance:Float = 0.83;
+	if (shit != null) shit.alpha = lerp(shit.alpha, 0.7 + FlxG.sound.music.amplitude * 0.3, 0.04);
 
-		if (useShader) {
-			if (gm == null) {
-				gm = new CustomShader('gradientMap');
-				gm.black = [0, 0, 0, 1];
-				gm.white = [1, 1, 1, 1];
-				gm.mult = 1;
-				this.shader = playSprite.shader = gm;
-			}
-			gm.black = getRGBArray((col & 0xffffff) + 0xFF000000);
-			for (i in 0...3) {
-				gm.white[i] = (luminance >= brightestLuminance) ? 0 : 1;
-			}
-			if (locked) {
-				gm.white = gm.black;
-				gm.black = [0, 0, 0, 1];
-			}
+	if (Mouse.cursor != reqCursor) {
+		Mouse.cursor =  reqCursor;
+	}
+
+	if (reversing && FlxG.sound.music.playing) {
+		FlxG.sound.music.time = FlxMath.wrap(
+			(FlxG.sound.music.length - timer * 1000) * FlxG.sound.music.pitch,
+			0, FlxG.sound.music.length
+		);
+	}
+
+	if (!powerMode && enableControls) {
+		if (controls.BACK || FlxG.mouse.justPressedRight) {
+			FlxG.switchState(new MainMenuState());
+			persistentUpdate = false;
+			Mouse.cursor = reqCursor = 'arrow';
 			return;
 		}
-		if (!locked) {
-			setColorTransformOffset(this, col);
-			if (luminance >= brightestLuminance) {
-				this.colorTransform.redMultiplier = this.colorTransform.greenMultiplier = this.colorTransform.blueMultiplier = -1;
+
+		var tile = songTiles.members[hoveringSong];
+		if (!justPressedSong && (cursorTileY < songTileWrap) && (controls.ACCEPT || (CoolUtil.mouseOverlaps(tile, camera) && FlxG.mouse.justPressed))) {
+			if (tile.extra['locked']) {
+				tile.extra['shakeAmount'] += 4;
+				CoolUtil.playMenuSFX(2);
+				return;
 			}
+			enableControls = false;
+			var mode = FlxG.save.data.coopselection;
+			
+			PlayState.loadSong(
+				Options.freeplayLastSong = tile.name, 
+				Options.freeplayLastDifficulty = variation,
+				null, (mode == 0) || (mode == 2), mode > 1
+			);
+
+			forceTween().tween(FlxG.sound.music, {pitch: 0}, 0.2);
+			var hah = new FunkinSprite();
+			hah.makeSolid(FlxG.width, FlxG.height, 0xffffffff);
+			hah.blend = BlendMode.COLOR;
+			hah.color = metas[variation][tile.name].color;
+			hah.screenCenter();
+			hah.camera = camOverlay;
+			add(hah);
+			hah.alpha = 0;
+			forceTween().tween(hah, {alpha: 1}, 0.2);
+
+			var hah2 = new FunkinSprite();
+			hah2.makeSolid(FlxG.width, FlxG.height, 0xffffffff);
+			hah2.color = 0;
+			hah2.blend = BlendMode.MULTIPLY;
+			hah2.screenCenter();
+			hah2.camera = camOverlay;
+			add(hah2);
+			hah2.alpha = 0;
+			forceTween().tween(Framerate.offset, {y: 0}, 0.3, {ease: FlxEase.sineOut});
+			forceTween().tween(hah2, {alpha: 1}, 0.4, {
+				startDelay: 0.1,
+				onComplete: (_) -> {
+					FlxG.switchState(new PlayState());
+				}
+			});
+		}
+	}
+	if (firstFrame) {
+		camera.snapToTarget();
+	}
+}
+function refreshModeChanges() {
+	var mode = FlxG.save.data.coopselection;
+	changes.resize(0);
+	if ((mode == 0) || (mode == 2))
+		changes.push(HighscoreChange.COpponentMode);
+	if (mode > 1)
+		changes.push(HighscoreChange.CCoopMode);
+}
+var reversing = false;
+function changeSelection(x, y) {
+	var invalid = false;
+	cursorTileX += x;
+	cursorTileY += y;
+	while (!powerMode) {
+		if (y != 0) {
+			if (cursorTileY >= songTileWrap) { 
+				if ((((cursorTileX * songTileWrap) + (cursorTileY - y)) == songListNames.indexOf('fword'))
+					&& !songTiles.members[songListNames.indexOf('fword')].extra['locked']) {
+					invalid = false;
+					break;
+				} else {
+					invalid = true; cursorTileY = songTileWrap - 1;
+				}
+			}
+			if (cursorTileY < 0) { invalid = true; cursorTileY = 0; }
+		}
+		if (cursorTileY < songTileWrap && cursorTileX < 0) {
+			cursorTileX = 0;
+			invalid = true;
+		}
+		if (cursorTileX > Math.floor(songList.length / songTileWrap)) { invalid = true; cursorTileX = Math.floor(songList.length / songTileWrap); }
+		if (((cursorTileX * songTileWrap) + cursorTileY) > (songList.length - 1)) {
+			cursorTileX -= x;
+			cursorTileY -= y;
+			invalid = true;
+		}
+		break;
+	}
+
+	if (powerMode &&   (cursorTileX > Math.floor(songList.length / songTileWrap) + 5)) {
+		invalid = true; cursorTileX = Math.floor(songList.length / songTileWrap) + 5;
+	}
+
+	if (!reversing && powerMode && (cursorTileX >= 0 || cursorTileX <= -7)) {
+		reversing = true;
+		FlxG.sound.music.fadeIn(7);
+		songBG.visible = songBGOutline.visible = false;
+	}
+	if (reversing) {
+		FlxG.sound.music.pitch = FlxG.random.float(0.3, 1.7);
+		timer = FlxG.random.float(0, FlxG.sound.music.length);
+
+		for (i in [score, accuracy, songName, songComp, variationName]) {
+			var shit2 = i.text.split('');
+			shit2 = shit2.map(function (a) {
+				return (FlxG.random.bool(Math.abs(Math.min(cursorTileX, 2))) ? String.fromCharCode(FlxG.random.int(20, 128)) : a);
+			});
+			i.text = shit2.join('');
+		}
+
+		accuracy.updateHitbox();
+		score.updateHitbox();
+		score.screenCenter(0x01);
+		updateRank(FlxG.random.float(0, 1));
+		rankSpr.screenCenter();
+		rankSpr.y = FlxG.height - 67 - rankSpr.height * 0.5;
+		rankSpr.x += (score.width * 0.5) + 10;
+		score.x -= (rankSpr.width * 0.5) + 10;
+		accuracy.x = score.x + score.width - accuracy.width;
+
+		songComp.updateHitbox();
+		songComp.color = intendedColor = FlxColor.fromHSB(0, 0, FlxG.random.float(0, 1));
+		if (shit != null) shit.color = intendedColor;
+
+		songName.updateHitbox();
+		songName.x = FlxG.width - songName.width - 10;
+	}
+
+	var locked = false;
+	if (!powerMode && cursorTileY < songTileWrap) {
+		var i = ((cursorTileX * songTileWrap) + cursorTileY);
+		var tile = songTiles.members[i];
+		if (tile != null) {
+			var menu = songList[i];
+			var data = metas[variation][tile.name] ?? metas['normal'][tile.name];
+			locked = (menu.locked || tile.extra['locked']);
+			intendedColor = locked ? 0x717171 : data.color;
+
+			var tracked = FlxG.save.data.coopselection;
+			if (!data.opponentModeAllowed) FlxG.save.data.coopselection = FlxMath.bound(FlxG.save.data.coopselection, 1, 2);
+			if (!data.coopModeAllowed) FlxG.save.data.coopselection = FlxMath.bound(FlxG.save.data.coopselection, 0, 1);
+			if (tracked != FlxG.save.data.coopselection) {
+				CoolUtil.playMenuSFX(2).pitch = 0.5;
+				refreshModeChanges();
+			}
+
+			songComp.text = locked ? '???' : (data?.customValues?.composer ?? '???');
+			songComp.updateHitbox();
+			songComp.color = FlxColor.interpolate(intendedColor, FlxColor.WHITE, 0.7);
+
+			songName.text = locked ? '?????' : ((tile.name == '! extras/skibidi-sigma-pomni') ? 'skibidi sigma pomni' : data.displayName);
+			songName.updateHitbox();
+			songName.x = FlxG.width - songName.width - 10;
+
+			var save = FunkinSave.getSongHighscore(tile.name, variation, null, changes);
+			score.text = CoolUtil.addZeros(save.score, 10);
+			score.effects[1].regionMax[0] = score.text.length - Math.floor(Math.log(save.score) / Math.log(10)) - 2;
+			if ((save.score == 0) || (score.effects[1].regionMax[0] < 0)) score.effects[1].regionMax.shift();
+			var result = '---';
+			if (save.accuracy > 0) {
+				result = '' + Math.floor(save.accuracy * 100);
+				if (save.accuracy < 1)
+					result += '.' + (Math.floor(save.accuracy * 1000) % 10) + '' + (Math.floor(save.accuracy * 10000) % 10);
+			}
+			result += '%';
+			accuracy.text = result;
+
+			accuracy.updateHitbox();
+			score.updateHitbox();
+			score.screenCenter(0x01);
+			updateRank(save.accuracy);
+			rankSpr.screenCenter();
+			rankSpr.y = FlxG.height - 67 - rankSpr.height * 0.5;
+			rankSpr.x += (score.width * 0.5) + 10;
+			score.x -= (rankSpr.width * 0.5) + 10;
+			accuracy.x = score.x + score.width - accuracy.width;
+
+			tile.extra['shakeAmount'] += 5;
+			updateStars(data.customValues == null ? 0 : (Std.parseInt(data.customValues?.stars ?? 0)));
+		}
+	}
+
+	if (x == 0 && y == 0) return;
+	if (invalid) {
+		camera.shake(1 / camera.width, 0.1);
+		camera.scroll.x += x * 3;
+		camera.scroll.y += y * 3;
+		CoolUtil.playMenuSFX(5);
+	} else {
+		CoolUtil.playMenuSFX(0).pitch = FlxG.random.float(0.9, 1.2) * (!locked ? 1 : 0.4);
+	}
+}
+var blelele = [BlendMode.OVERLAY, BlendMode.DIFFERENCE, BlendMode.COLORBURN, BlendMode.COLORDODGE];
+function boundCheck() {
+	var cursorClone = FunkinSprite.copyFrom(cursor);
+	cursorClone.updateHitbox();
+	cursorClone.offset.copyFrom(cursor.offset);
+	cursorClone.color = FlxColor.fromHSB(FlxG.random.int(0, 360), 1, 1);
+	cursorClone.blend = FlxG.random.getObject(blelele);
+	add(cursorClone);
+
+	camera.shake(2 / camera.width, 0.2);
+
+	FlxG.sound.play(Paths.sound('editors/delete'), Math.min(6, Math.max(songTiles.x - cursor.x, 50) * 0.001)).pitch = 1 - (Math.max(songTiles.x - cursor.x, 0.0) * 0.00002);
+
+	if (cursorTileX <= -171) {
+		Framerate.offset.y = 0;
+		Framerate.instance.removeChild(persistentBG);
+		/*for (i in [camUnderlay, camera, camOverlay]) {
+			i.visible = false;
+			i.alpha = 0;
+		}*/
+		FlxG.sound.music.stop();
+		import funkin.backend.MusicBeatTransition;
+		MusicBeatTransition.script = 'data/states/TransitionThatKillsTheGame';
+
+		// shhhhh
+		PlayState.loadSong(null, null, null, false, false);
+		FlxG.switchState(new PlayState());
+	}
+}
+function updateTileUnlock(vari, silent) {
+	silent ??= false;
+	var vari = vari;
+	variationName.text = vari.toUpperCase();
+	variationName.updateHitbox();
+	variationName.x = FlxG.width - variationName.width - 20;
+	variationName.origin.x = variationName.width;
+	if (!silent) {
+		variationName.angle = FlxG.random.float(3, 6) * FlxG.random.sign();
+		FlxTween.cancelTweensOf(variationName, ['angle']);
+		FlxTween.tween(variationName, {angle: 0}, 0.7, {ease: FlxEase.elasticOut});
+		FlxG.sound.play(Paths.sound('quick-panel/open-tab-click')).pitch = FlxG.random.float(0.6, 0.8);
+	}
+	songTiles.forEach((t) -> {
+		var targetMeta = metas[vari][t.name];
+		var color = (targetMeta ?? metas['normal'][t.name]).color;
+		var poop = getRGBArray(color);
+		var locked = songList[t.ID].locked || targetMeta == null;
+		if (locked) {
+			t.setColorTransform(poop[0], poop[1], poop[2], 1);
+			t.shader = lockShader;
 		} else {
-			this.colorTransform.color = 0x000000;
-			this.color = col;
+			if (getLuminance(color) > 0.8)
+				t.setColorTransform(-1, -1, -1, 1, poop[0] * 255, poop[1] * 255, poop[2] * 255);
+			else
+				t.setColorTransform(1 - poop[0], 1 - poop[1], 1 - poop[2], 1, poop[0] * 255, poop[1] * 255, poop[2] * 255);
+			t.shader = null;
+		}
+		t.extra['locked'] = locked;
+		t.extra['shakeAmount'] += 6;
+	});
+	
+}
+function getChangesAvailable(s) {
+	var song = metas[variation][songList[s].name];
+	var res = [];
+	if (song.opponentModeAllowed ?? true)
+		res.push(HighscoreChange.COpponentMode);
+	if (song.coopAllowed ?? true)
+		res.push(HighscoreChange.CCoopMode);
+	return res;
+}
+function getCharactersFromSong(index) {
+	return songList[index].chars ?? ['face', 'bf'];
+}
+function perfectAll() {
+	var blacklisted = ['!extras/skibidi-sigma-pomni'];
+	for (i in songList) {
+		if (blacklisted.indexOf(i.name) != -1)
+			continue;
+		if (FunkinSave.getSongHighscore(i.name, 'normal', null, []).accuracy < 1) {
+			return false;
+			break;
 		}
 	}
-
-	public override function draw() {
-		if (!visible || !isOnScreen(cameras[0]))
-			return;
-		super.draw();
-		if (locked)
-			overlaySprite.draw();
-		else {
-			if (playSprite.visible)
-				playSprite.draw();
-		}
-	}
-
-	public function setColorTransformOffset(sprite, color) {
-		var c = getRGBArray(color & 0xffffff, false);
-		sprite.setColorTransform(1, 1, 1, sprite.alpha, c[0], c[1], c[2]);
-	}
-
-	public function doPlayThing() {
-		var radius = 50;
-		var canvasSize = (radius * 2) + 50;
-		var circle = new FlxSprite().makeGraphic(canvasSize * 2, canvasSize, 0x0);
-		FlxSpriteUtil.drawCircle(circle, circle.width / 4, circle.height / 2, radius, 0xFFffffff, {thickness: 5, color: 0xFF000000});
-		FlxSpriteUtil.drawCircle(circle, (circle.width / 4) + (circle.width / 2), circle.height / 2, radius, 0xFF000000);
-		var wa1 = circle.width / 8;
-		var wa2 = circle.height / 4;
-		var ofsets = {x: wa1, y: wa2};
-		ofsets.x += 23;
-		ofsets.y += 12;
-		var triang = {w: 40, h: 50};
-
-		FlxSpriteUtil.drawPolygon(circle, [
-			FlxPoint.get(ofsets.x, ofsets.y),
-			FlxPoint.get(ofsets.x + triang.w, ofsets.y + (triang.h * 0.5)),
-			FlxPoint.get(ofsets.x, ofsets.y + triang.h),
-			FlxPoint.get(ofsets.x, ofsets.y)
-		], 0xFF000000);
-		for (i in 0...2) {
-			FlxSpriteUtil.drawRect(circle, (circle.width / 4) + (circle.width / 2) - 7 - ((i - 0.5) * 27), (circle.height / 2) - (radius * 0.5), 14, radius,
-				-1);
-		}
-
-		circle.loadGraphic(circle.graphic, true, canvasSize, canvasSize);
-		circle.animation.add('idle', [0, 1], 0, true);
-		circle.animation.play('idle', true);
-		circle.alpha = 0.001;
-		circle.updateHitbox();
-		circle.screenCenter();
-		circle.antialiasing = true;
-		circle.colorTransform = this.colorTransform;
-		return circle;
-	}
+	return true;
 }

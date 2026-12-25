@@ -1,6 +1,8 @@
 import funkin.backend.MusicBeatTransition;
 import funkin.backend.utils.FunkinParentDisabler;
 import haxe.io.Path;
+import flixel.util.FlxSignal1;
+import funkin.savedata.FunkinSave;
 
 static var _______________st__icke___r_______Trans___Da_t______________________a = [
 	/*
@@ -17,7 +19,7 @@ static var _______________st__icke___r_______Trans___Da_t______________________a
 var grpStickers = new FlxSpriteGroup();
 
 var set = {
-	stickers: []
+	stickers: {}
 }
 
 var soundKeys = [
@@ -26,12 +28,11 @@ var soundKeys = [
 ];
 
 var sounds = [];
-
-// for setting outside a state
-var stickerSet = null;
+var _stickerSet = null;
+var onStickerSpawn = new FlxSignal1();
 
 function create(e) {
-	var _stickerSet = PlayState.SONG?.meta?.customValues?.stickers ?? getDefault();
+	_stickerSet = PlayState.SONG?.meta?.customValues?.stickers ?? getDefault();
 	set = Json.parse(Assets.getText(Paths.json('stickerpacks/' + _stickerSet)));
 
 	for (i in soundKeys) {
@@ -64,22 +65,46 @@ function postCreate(e) {
 	}
 }
 
+// TODO: automate this maybe??
 function getDefault() {
-	switch (PlayState.difficulty.toLowerCase()) {
-		case 'pico':
-			return 'standard-pico';
+	var s = 'bf';
+	var u = '';
+	if (currentUI == 'mnh') u = '-mnh';
+	if (PlayState.difficulty.toLowerCase() == 'pico') s = 'pico';
+	
+	return s + u;
+}
+
+function getStickers(set) {
+	final res = [];
+	var chosenChars:Array<String> = set.stickerPacks.all; // TODO: make it changeable
+	if (FunkinSave.getSongHighscore('weird-song', 'normal').score <= 0) chosenChars.remove('josephine');
+	for (s in chosenChars) {
+		var poop = Reflect.field(set.stickers, s);
+		if (poop == null) {
+			FlxG.log.warn('"$s" is missing from the stickers obj yo');
+			continue;
+		}
+		if (poop is Int) {
+			for (i in 0...poop) {
+				res.push('stickers/' + (set?.folder ?? _stickerSet) + '/${s}Sticker${i + 1}');
+			}
+		} else if (poop is Array) {
+			res = res.concat(poop);
+		} else if (poop is String) {
+			res.push(poop);
+		}
 	}
-	return stickerSet ?? 'standard-bf';
+	return res;
 }
 
 function fillStickers() {
-	// Initialize stickers at each point on the screen, then shuffle up the order they will get placed.
-	// This ensures stickers consistently cover the screen.
 	var xPos:Float = -500;
 	var yPos:Float = -100;
 	var interval:Int = FlxG.random.int(70, 100);
+	var __stickers = getStickers(set);
 	while (xPos <= FlxG.width + 500) {
-		var stickerPath = FlxG.random.getObject(set.stickers);
+		var stickerPath = FlxG.random.getObject(__stickers);
 
 		xPos += (FlxG.width / interval);
 		yPos = FlxG.random.int(0, FlxG.height);
@@ -95,8 +120,7 @@ function fillStickers() {
 
 	FlxG.random.shuffle(_______________st__icke___r_______Trans___Da_t______________________a);
 
-	var last = _______________st__icke___r_______Trans___Da_t______________________a[_______________st__icke___r_______Trans___Da_t______________________a.length
-		- 1];
+	var last = CoolUtil.last(_______________st__icke___r_______Trans___Da_t______________________a);
 	last.x = FlxG.width * 0.5;
 	last.y = FlxG.height * 0.5;
 	last.angle = 0;
@@ -129,7 +153,11 @@ function makeStickers(o) {
 			new FlxTimer().start(1 / 24, (__) -> {
 				sticker.scale.x = sticker.scale.y = i.scale;
 			});
-			FlxG.random.getObject(sounds).play();
+			var sound = FlxG.random.getObject(sounds);
+			sound.pan = (i.x - FlxG.width * 0.5) / (FlxG.width * 0.6);
+			sound.play();
+
+			onStickerSpawn.dispatch(sticker);
 		});
 	}
 	new FlxTimer().start(2, (_) -> {

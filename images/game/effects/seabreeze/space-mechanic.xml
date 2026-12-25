@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="space-mechanic.png">
+	<!-- Created with Adobe Animate version 20.5.0.29329 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="space-mechanic0000" x="2" y="2" width="422" height="144" frameX="0" frameY="-1" frameWidth="422" frameHeight="148"/>
+	<SubTexture name="space-mechanic0001" x="2" y="297" width="415" height="144" frameX="-5" frameY="0" frameWidth="422" frameHeight="148"/>
+	<SubTexture name="space-mechanic0002" x="2" y="151" width="418" height="144" frameX="-3" frameY="-1" frameWidth="422" frameHeight="148"/>
+</TextureAtlas>

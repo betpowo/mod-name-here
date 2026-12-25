@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="h-man.png">
+	<!-- Created with Adobe Animate version 20.5.0.29329 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="h-man0000" x="541" y="479" width="511" height="430" frameX="-24" frameY="-62" frameWidth="548" frameHeight="498"/>
+	<SubTexture name="h-man0001" x="1079" y="2" width="516" height="436" frameX="-22" frameY="-62" frameWidth="548" frameHeight="498"/>
+	<SubTexture name="h-man0002" x="1079" y="440" width="542" height="406" frameX="0" frameY="-81" frameWidth="548" frameHeight="498"/>
+	<SubTexture name="h-man0003" x="1054" y="848" width="538" height="408" frameX="-2" frameY="-80" frameWidth="548" frameHeight="498"/>
+	<SubTexture name="h-man0004" x="541" y="2" width="536" height="475" frameX="-12" frameY="0" frameWidth="548" frameHeight="498"/>
+	<SubTexture name="h-man0005" x="2" y="2" width="537" height="476" frameX="-10" frameY="0" frameWidth="548" frameHeight="498"/>
+</TextureAtlas>

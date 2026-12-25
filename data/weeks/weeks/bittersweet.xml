@@ -1,0 +1,26 @@
+<!DOCTYPE codename-engine-week>
+<week name="Bittersweet" chars="none,bf,none" sprite="week3" difficulties="normal" icon="glib,nori" x="150" y="1950" bgColor="#9900ff">
+	<song chars="h-man,baxter" locked="true">
+		h-sonhg
+	</song>
+	<song chars="h-man,baxter" locked="true">
+		h-sonhg
+	</song>
+	<sprites>
+		<sprite name="car1" sprite="the 7 cars" x="-930" y="200"/>
+		<sprite name="car2" sprite="the 7 cars" x="930" y="100" flipX="true"/>
+		<sprite sprite="nuhuh" x="40" y="750" scrollx="0.4" scrolly="1.1" zoomfactor="0.5"/>
+
+		<hitbox x="540" y="-150" width="1000" height="800" angle="-50"/>
+
+		<exec>
+			FlxG.signals.postUpdate.addOnce(function() {
+				var _x = nuhuh.x; var _y = nuhuh.y;
+				this.remove(nuhuh, true);
+				FlxG.state.add(nuhuh);
+				nuhuh.scrollFactor.set(0.4, 1.1);
+				nuhuh.setPosition(_x, _y);
+			});
+		</exec>
+	</sprites>
+</week>

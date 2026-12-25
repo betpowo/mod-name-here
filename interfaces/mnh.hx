@@ -14,7 +14,6 @@ public var testBar = new PsychBar(150, 150, 0, 0, 'game/healthBar', function() {
 public var scoreTxt, missesTxt, accuracyTxt, rankTxt:FunkinText;
 var accBar = new PsychBar(0, FlxG.height * 0.8 + 50, 0, 0, 'game/healthBar', null, 0, 1);
 var accBG = new FunkinSprite();
-public var comboDefaultPos = FlxPoint.get();
 public var forceComboXmlPos:Bool = false;
 var game = PlayState.instance;
 var scoreBG = new FunkinSprite();
@@ -68,7 +67,6 @@ function postCreate() {
 		i.alignment = 'center';
 		i.fieldWidth = 475;
 		i.screenCenter(0x01);
-		i.offset.y = 6;
 		i.height = i.size;
 	}
 	bruhhhFormatFR.format.size = 20;
@@ -151,22 +149,6 @@ function postCreate() {
 
 	reloadIcons([getIcon(dad), getIcon(boyfriend)]);
 
-	/*
-		// rest in piece
-		comboRatings[0].color = 0xb20069; // f
-		comboRatings[1].color = 0xff3366; // e
-		comboRatings[2].color = 0xff6633; // d
-		comboRatings[3].color = 0xffcc66; // c
-		comboRatings[4].color = 0x7be341; // b
-		comboRatings[5].color = 0x00cc7b; // a
-		comboRatings[6].color = 0x2eaeac; // s
-		comboRatings[7].color = 0x99ffff; // s++
-	 */
-
-	// comboGroup.camera = camHUD;
-	// comboGroup.setPosition(gf.x + (gf.width * 0.5) + 30, gf.y + 460);
-	comboDefaultPos.set(comboGroup.x, comboGroup.y);
-	// comboGroup.add(new FlxSprite(-99999, 0));
 	if (gf != null)
 		comboGroup.scrollFactor.set(gf.scrollFactor.x, gf.scrollFactor.y);
 
@@ -175,8 +157,7 @@ function postCreate() {
 			i.visible = i.active = i.alive = i.exists = false;
 		}
 		scoreTxt.x = FlxG.width * 0.5;
-		scoreTxt.x += 350;
-		scoreTxt.y -= 35;
+		scoreTxt.x += 400;
 		scoreTxt.alignment = 'right';
 		scoreTxt.fieldWidth = 150;
 
@@ -192,10 +173,11 @@ function postCreate() {
 		scoreBG.frames = uiImage;
 		scoreBG.animation.addByPrefix('idle', 'score', 12, true);
 		scoreBG.animation.play('idle');
+		scoreBG.scale.set(0.8, 0.8);
 		scoreBG.updateHitbox();
 		insert(members.indexOf(scoreTxt), scoreBG);
 
-		scoreBG.setPosition(scoreTxt.x - 80, scoreTxt.y - 22);
+		scoreBG.setPosition(scoreTxt.x - 50, scoreTxt.y - 15);
 	}
 
 	for (i in [scoreTxt, missesTxt, accuracyTxt, rankTxt]) {
@@ -365,38 +347,33 @@ function reloadIcons(chars) {
 	}
 }
 
-function onChangeCharacter(e) {
-	if (!e.event.params[3])
+function onPostEvent(e) {
+	if (e.event.name != 'Character Change' || e.event.params[1] != 0 || e.event.params[0] > 1)
 		return;
 
-	if (e.memberIndex == 0) {
-		if (e.strumIndex >= 2)
-			return;
-		var opp = (e.strumIndex == 0);
-		var r = 0xb20069;
-		var g = 0x33ff66;
-		testBar.setColors(PlayState.opponentMode ? g : r, PlayState.opponentMode ? r : g);
-		if (Options.colorHealthBar) {
-			if (dad.iconColor != null)
-				testBar.leftBar.color = dad.iconColor;
-			if (boyfriend.iconColor != null)
-				testBar.rightBar.color = boyfriend.iconColor;
-		}
-		reloadIcons([dad?.getIcon() ?? 'face', boyfriend?.getIcon() ?? 'face']);
-		for (i in iconArray) {
-			var scale = i.scale.x;
-			i.scale.set(i.defaultScale, i.defaultScale);
-			i.updateHitbox();
-			i.y = 15 + testBar.y - i.height * 0.5;
-			if (i.isPlayer)
-				i.extraOffsets.x *= -1;
-			i.updateHitbox();
-			i.origin.x += i.extraOffsets.x;
-			i.origin.y += i.extraOffsets.y;
-			if (i.isPlayer)
-				i.extraOffsets.x *= -1;
-			i.scale.set(scale, scale);
-		}
+	var r = 0xb20069;
+	var g = 0x33ff66;
+	testBar.setColors(PlayState.opponentMode ? g : r, PlayState.opponentMode ? r : g);
+	if (Options.colorHealthBar) {
+		if (dad.iconColor != null)
+			testBar.leftBar.color = dad.iconColor;
+		if (boyfriend.iconColor != null)
+			testBar.rightBar.color = boyfriend.iconColor;
+	}
+	//reloadIcons([dad?.getIcon() ?? 'face', boyfriend?.getIcon() ?? 'face']);
+	for (i in iconArray) {
+		var scale = i.scale.x;
+		i.scale.set(i.defaultScale, i.defaultScale);
+		i.updateHitbox();
+		i.y = 15 + testBar.y - i.height * 0.5;
+		if (i.isPlayer)
+			i.extraOffsets.x *= -1;
+		i.updateHitbox();
+		i.origin.x += i.extraOffsets.x;
+		i.origin.y += i.extraOffsets.y;
+		if (i.isPlayer)
+			i.extraOffsets.x *= -1;
+		i.scale.set(scale, scale);
 	}
 }
 
@@ -444,8 +421,6 @@ function onPostNoteHit(e) {
 	if (!forceComboXmlPos && gf != null) {
 		comboGroup.setPosition(gf.x + gf.globalOffset.x + (gf.width * 0.5) + gf.extra['combox'], gf.y + 420 + gf.extra['comboy']);
 	}
-	else
-		comboGroup.setPosition(comboDefaultPos.x, comboDefaultPos.y);
 
 	final bembers = [];
 	comboGroup.forEachAlive((i) -> {

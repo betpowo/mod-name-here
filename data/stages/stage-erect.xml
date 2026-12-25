@@ -7,7 +7,6 @@
 		<anim name="idle" anim="Symbol 2" type="loop" loop="true" fps="12"/>
 	</sprite>
 
-	<!-- LIGHTS -->
 	<sprite blend="add" name="brightLightSmall" x="967" y="-103" sprite="brightLightSmall" scroll="1.2"/>
 	<sprite blend="add" name="orangeLight" x="189" y="-195" sprite="orangeLight"/>
 	<sprite blend="add" name="lightgreen" x="-171" y="242" sprite="lightgreen"/>

@@ -1,0 +1,16 @@
+<!DOCTYPE codename-engine-character>
+<character x="260" y="330" sprite="secret/xmas/bepo_chrima" camx="-350" camy="150" icon="betpo" color="#FF6633" gameOverChar="betpo-christmas">
+	<anim name="idle" anim="idle" loop="true"/>
+	<anim name="singLEFT" anim="left" x="71" y="-33"/>
+	<anim name="singDOWN" anim="down" x="2" y="-117"/>
+	<anim name="singUP" anim="up" x="-16" y="32"/>
+	<anim name="singRIGHT" anim="right" x="-53"/>
+	<anim name="singLEFTmiss" anim="miss" x="66" y="-2" fps="11" indices="0,0"/>
+	<anim name="singDOWNmiss" anim="miss" x="26" y="-34" fps="11" indices="1,1"/>
+	<anim name="singUPmiss" anim="miss" x="13" y="57" fps="11" indices="2,2"/>
+	<anim name="singRIGHTmiss" anim="miss" x="-28" y="-10" fps="11" indices="3,3"/>
+	<anim name="firstDeath" anim="die" x="50" y="50" indices="0..14"/>
+	<anim name="deathLoop" anim="die" x="50" y="50" fps="12" loop="true" indices="9..14"/>
+	<anim name="deathConfirm" anim="die" x="50" y="50" indices="15,15"/>
+	<anim name="aye" anim="aye" x="30" y="87"/>
+</character>

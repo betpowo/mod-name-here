@@ -61,9 +61,8 @@ function doThingy(h, t) {
 	ease = CoolUtil.flxeaseFromString(p[6], p[7]);
 	if (tweened) {
 		resetPos = true;
-	} else {
-		lastFollowEnable = camGame.followEnabled;
 	}
+	lastFollowEnable = camGame.followEnabled;
 	if (PlayState.chartingMode && Charter.startHere && tweened) {
 		if (t < Charter.startTime) {
 			snappedCamera = scheduleSnap = true;
@@ -154,8 +153,6 @@ function postUpdate(elapsed) {
 			stepTimer = -1;
 			camGame.followEnabled = lastFollowEnable;
 			if (awesomeEvent != null) scripts.event('onCamTweenFinished', awesomeEvent);
-
-			//trace('im old !');
 		}
 	}
 

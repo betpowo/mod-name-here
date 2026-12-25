@@ -114,7 +114,7 @@ var mercyBorderY = 266;
 function addTouchInput(strum) {
 	var input = new FlxObject();
 	strum.extra.set('input', input);
-	input.scrollFactor = strum.scrollFactor;
+	input.scrollFactor.set(strum.scrollFactor.x, strum.scrollFactor.y);
 
 	var overlapStatus = false;
 	strum.getPressed = (strumLine) -> {

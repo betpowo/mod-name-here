@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="h-keycap.png">
+	<!-- Created with Adobe Animate version 20.5.0.29329 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="turd_keycap0000" x="138" y="2" width="82" height="143" frameX="-26" frameY="0" frameWidth="134" frameHeight="147"/>
+	<SubTexture name="turd_keycap0001" x="2" y="2" width="134" height="125" frameX="0" frameY="-22" frameWidth="134" frameHeight="147"/>
+</TextureAtlas>

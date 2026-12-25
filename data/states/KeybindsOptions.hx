@@ -41,17 +41,6 @@ function postCreate() {
 }
 
 function postUpdate(e) {
-    if (alphabets.members[curSelected] != null) {
-		var alphabet = alphabets.members[curSelected];
-		alphabet.p2Selected = p2Selected;
-		alphabet.alpha = 1;
-		var minH = FlxG.height / 2;
-		var maxH = alphabets.members[alphabets.length-1].y + (alphabets.members[alphabets.length-1].height * 2) - (FlxG.height / 2);
-		if (minH < maxH)
-			camFollow.setPosition(FlxG.width / 2, CoolUtil.bound(alphabet.y + (alphabet.height / 2), minH, maxH));
-		else
-			camFollow.setPosition(FlxG.width / 2, FlxG.height / 2);
-	}
     oh.color1 = FlxColor.fromHSB(Math.abs(Conductor.songPosition * 0.001) * 60, 0.6, 1);
     oh.color2 = FlxColor.fromHSB(Math.abs(Conductor.songPosition * 0.001) * 60, 0.2, 1);
 }

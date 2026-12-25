@@ -5,6 +5,11 @@ import funkin.editors.charter.Charter;
 var enabled = false;
 var amazingText = new FunkinText();
 
+final newScript = 'songs/${Charter.__song}/charter.hx';
+if (Assets.exists(newScript)) {
+	importScript(newScript);
+}
+
 function postCreate() {
 	amazingText.size = 32;
 	amazingText.alignment = 'center';
@@ -35,6 +40,8 @@ function postCreate() {
 }
 
 function postUpdate(elapsed) {
+	noteHoverer.blend = BlendMode.ADD;
+
 	var ev = chart.events.copy();
 	ev.reverse();
 
@@ -68,4 +75,48 @@ function postUpdate(elapsed) {
 		}
 		amazingText.visible = event.params[0] != '';
 	}
+}
+
+var ugly = new FunkinShader('
+#pragma header
+void main() {
+	gl_FragColor = texture2D(bitmap, openfl_TextureCoordv);
+	vec4 color = openfl_ColorMultiplierv.rgba;
+	float luma = dot(gl_FragColor.rgb, vec3(1.0 / 3.0));
+	if (luma < 0.5) gl_FragColor.rgb = mix(
+		mix(color.rgb * 0.4, clamp((color.rgb - vec3(0.5)) * 3.0, 0.0, 1.0) * 0.5, 0.5),
+		color.rgb,
+		luma * 2.0
+	);
+	else gl_FragColor.rgb = mix(color.rgb, vec3(1.0), (luma - 0.5) * 2.0);
+	gl_FragColor += openfl_ColorOffsetv;
+	gl_FragColor.rgb *= gl_FragColor.a;
+	gl_FragColor *= color.a;
+}
+');
+
+function onCharterNoteUpdatePos(note) {
+	note.color = note.sustainSpr.color = note.strumLine.highlightColor;
+	note.shader = ugly;
+}
+
+function onCharterNoteSelect(note) {
+	note.colorTransform.redMultiplier = (note.color >> 16 & 0xff) / 255;
+	note.colorTransform.greenMultiplier = (note.color >> 8 & 0xff) / 255;
+	note.colorTransform.blueMultiplier = (note.color  & 0xff) / 255;
+}
+
+final __n = [null];
+function onStrumlineUpdateInfo(s, l) {
+	for (n in notesGroup.members) {
+		__n[0] = n;
+		stateScripts.call('onCharterNoteUpdatePos', __n);
+	}
+}
+
+function onCharterNotePassed(note) {
+	FlxTween.cancelTweensOf(note.scale);
+	note.scale.set(0.4, 0.4);
+	FlxTween.tween(note.scale, {x: 40 / note.frameWidth, y: 40 / note.frameHeight}, 0.5, {ease: FlxEase.bounceOut});
+	note.blend = note.sustainSpr.blend = note.__passed ? BlendMode.ADD : null;
 }

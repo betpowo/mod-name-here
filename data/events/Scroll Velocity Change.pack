@@ -1,0 +1,111 @@
+Scroll Velocity Change.hx________PACKSEP________/**
+	based on Nevermore rhythm game engine :
+	https://github.com/Nevermore-Ravens/Nevermore/blob/main/src/nevermore/core/timing/ScrollVelocity.hx#L32
+
+	pls check it out
+*/
+function getVisualTimeFrom(sv, time) {
+	return sv.visualTime + (time - sv.time) * sv.speed;
+}
+
+var timingPoints = [
+	{
+		time: 0,
+		speed: PlayState.SONG.scrollSpeed,
+		visualTime: 0
+	}
+];
+
+function create() {
+	for (event in events) {
+		if (event.name == 'Scroll Velocity Change') {
+			timingPoints.push({
+				time: event.time,
+				speed: event.params[0],
+				visualTime: null
+			});
+		}
+	}
+	timingPoints.sort(function (a, b) {
+		return a.time < b.time ? -1 : 1;
+	});
+	for (x in 1...timingPoints.length) {
+		timingPoints[x].visualTime = getVisualTimeFrom(timingPoints[x - 1], timingPoints[x].time);
+	}
+}
+
+function postCreate() {
+	strumLines.forEach(function (s) {
+		s.onNoteUpdate.add(__onNoteUpdate);
+	});
+}
+
+function getSVIndexInTime(time:Float) {
+	var i:Int = timingPoints.length - 1;
+	while (i < timingPoints.length && i >= 0) {
+		if (timingPoints[i--].time <= time) {
+			return i + 1;
+		}
+	}
+	return 0;
+}
+
+function __onNoteUpdate(e) {
+	// this prevents notes/strums with a scrollSpeed set from having sv effects
+	if ((e.note.scrollSpeed ?? e.strum.scrollSpeed) == null) {
+		e.note.extra['svAllowed'] = true;
+	}
+
+	if (e.note.extra['svAllowed'] != true) return;
+	e.strum.updateNotePosition(e.note);
+	e.cancelPositionUpdate();
+	if (!e.note.exists) return;
+
+	var visualDistance = e.note.height * 0.5 * (e.note.isSustainNote ? 1 : 0);
+
+	var svIndex = getSVIndexInTime(e.note.strumTime);
+	var sv = timingPoints[svIndex];
+
+	e.note.scrollSpeed = sv.speed;
+	if (e.note.scrollSpeed < 0) visualDistance *= -1; // fixes sustains
+	visualDistance += (getVisualTimeFrom(sv, e.note.strumTime) - __visualTime) * 0.45;
+
+	if (!e.note.strumRelativePos) {
+		final TO_RAD = 0.017453292519943295; // FlxAngle.TO_RAD is null in hscript (pls fix ???)
+		final result = FlxMath.fastSinCos((e.note.__noteAngle + 90) * TO_RAD);
+		e.note.setPosition(result.cos * visualDistance, result.sin * visualDistance);
+		e.note.x += e.strum.x + e.strum.width * 0.5 - e.note.origin.x + e.note.offset.x;
+		e.note.y += e.strum.y + e.strum.height * 0.5 - e.note.origin.y + e.note.offset.y;
+	} else {
+		e.note.setPosition(0, visualDistance);
+	}
+}
+
+// exposed for advanced users, go wild
+public var __visualTime = -5000;
+function update(elapsed) {
+	var songSVIndex = getSVIndexInTime(Conductor.songPosition);
+	__visualTime = getVisualTimeFrom(timingPoints[songSVIndex], Conductor.songPosition);
+}
+
+/*
+function onEvent(e) {
+	if (e.event.name != 'Scroll Velocity Change') return;
+}
+*/________PACKSEP________{
+	"params": [
+		{
+			"name": "New Speed",
+			"type": "Float(-10, 10, 0.1, 3)",
+			"defaultValue": 1
+		}
+	]
+}________PACKSEP________iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAABhQTFRFAAAAAAAAj1gu/6808u18P+bCLXJ8yP/9xwN1zwAAAAh0Uk5TAP/////////VylQyAAAAT0lEQVQYlXWPQQ7AIAgEGcH6/x+3WCyYtnswmQkbQeQn4E9hM4RBsiqM3klW5zCTrwkOCqutSnBWlvDOVmke8pP2DIRpZc1pdnGv/j7uMyfHlgFUCz5eXwAAAABJRU5ErkJggg==________PACKSEP________function generateIcon() {
+	if (event.params == null || inMenu) return generateDefaultIcon(event.name);
+	var group = new EventIconGroup();
+	var def = generateDefaultIcon(event.name);
+	group.add(def);
+	group.members[0].y -= 2;
+	generateEventIconNumbers(group, event.params[0]);
+	return group;
+}

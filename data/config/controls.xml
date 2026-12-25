@@ -1,7 +1,20 @@
 <!DOCTYPE mod-controls>
 
 <controls>
+	<category name="9-key">
+		<control name="9k0" saveName="9k0" menuIcon="menus/note_keys" menuAnim="purple0" menuName="Left 1" keyP1="A" keyP2=""/>
+		<control name="9k1" saveName="9k1" menuIcon="menus/note_keys" menuAnim="blue0" menuName="Down 1" keyP1="S" keyP2=""/>
+		<control name="9k2" saveName="9k2" menuIcon="menus/note_keys" menuAnim="green0" menuName="Up 1" keyP1="W" keyP2=""/>
+		<control name="9k3" saveName="9k3" menuIcon="menus/note_keys" menuAnim="red0" menuName="Right 1" keyP1="D" keyP2=""/>
+		<control name="9k4" saveName="9k4" menuIcon="menus/note_keys" menuAnim="white0" menuName="Middle" keyP1="SPACE" keyP2=""/>
+		<control name="9k5" saveName="9k5" menuIcon="menus/note_keys" menuAnim="yellow0" menuName="Left 2" keyP1="LEFT" keyP2=""/>
+		<control name="9k6" saveName="9k6" menuIcon="menus/note_keys" menuAnim="violet0" menuName="Down 2" keyP1="DOWN" keyP2=""/>
+		<control name="9k7" saveName="9k7" menuIcon="menus/note_keys" menuAnim="orange0" menuName="Up 2" keyP1="UP" keyP2=""/>
+		<control name="9k8" saveName="9k8" menuIcon="menus/note_keys" menuAnim="navy0" menuName="Right 2" keyP1="RIGHT" keyP2=""/>
+	</category>
 	<category name="mod name here">
+		<control name="h_spam" saveName="h_spam" menuIcon="menus/mechanics" menuAnim="spam" menuName="H-Spam" keyP1="H" keyP2=""/>
+		<control name="bat" saveName="bat" menuIcon="menus/mechanics" menuAnim="bat" menuName="Dodge" keyP1="SPACE" keyP2=""/>
 		<control name="switchvar" saveName="switchvar" menuName="Variation" keyP1="P" keyP2=""/>
 	</category>
 </controls>

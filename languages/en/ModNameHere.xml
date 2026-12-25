@@ -16,6 +16,7 @@
             <str id="warningTitle">WARNING</str>
             <str id="warningText">This mod is *not* funny, and has flashing lights.\nIt also uses lots of shaders, some can't be disabled.\nBy continuing, you agree to *all* that will happen.</str>
             <str id="guestTitle">special thanks!</str>
+            <str id="antGhostTap">you can ghost tap with ants!</str>
         </group>
         <group name="Pause" prefix="pause.">
             <str id="by">by {0}</str>
@@ -23,6 +24,7 @@
             <str id="parody-deaths">epic fails x{0}</str>
         </group>
         <group name="Results" prefix="results.">
+            <str id="scary">No.\nIt will not end like this.\nRemember our deal.\nDo not fail me, player.</str>
             <str id="songByArtist">{0} by {1}</str>
             <group name="ResultRanks" prefix="ranks.">
                 <str id="shit">LOSS</str>
@@ -35,6 +37,13 @@
         </group>
         <group name="MainMenu" prefix="main.">
             <str id="bottomText">mod name here v{0}\ncne v{1} ({2})\n[{3}] to switch mods,\nbut why would you?</str>
+        </group>
+        <group name="StoryMenu" prefix="story.">
+            <str id="title">story!</str>
+            <str id="bottomText">* map may be inaccurate to the actual world.</str>
+            <str id="scoreFormat">SCR:{0} - {1}%</str>
+            <str id="yah">yah</str>
+            <str id="nah">nah</str>
         </group>
         <group name="FreeplayMenu" prefix="fp.">
             <str id="title">freeplay!</str>

@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="temple-fire.png">
+	<!-- Created with Adobe Animate version 20.5.0.29329 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="temple-fire0000" x="2" y="2" width="49" height="82" frameX="-1" frameY="0" frameWidth="52" frameHeight="82"/>
+	<SubTexture name="temple-fire0001" x="2" y="86" width="49" height="74" frameX="-1" frameY="-8" frameWidth="52" frameHeight="82"/>
+	<SubTexture name="temple-fire0002" x="2" y="162" width="52" height="66" frameX="0" frameY="-16" frameWidth="52" frameHeight="82"/>
+</TextureAtlas>

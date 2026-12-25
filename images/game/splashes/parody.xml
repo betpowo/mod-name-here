@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TextureAtlas imagePath="spritesheet.png">
+	<SubTexture name="splash0000" x="0" y="0" width="49" height="67" frameX="-17" frameY="-8" frameWidth="80" frameHeight="80" />
+	<SubTexture name="splash0001" x="49" y="0" width="49" height="67" frameX="-17" frameY="-8" frameWidth="80" frameHeight="80" />
+	<SubTexture name="splash0002" x="0" y="67" width="49" height="67" frameX="-17" frameY="-8" frameWidth="80" frameHeight="80" />
+</TextureAtlas>

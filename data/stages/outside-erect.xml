@@ -2,6 +2,7 @@
 <stage zoom="0.8" name="outside-erect" folder="" startCamPosY="-600" startCamPosX="500" bgColor="#1e717b">
 	<ext script="mnh" folder="interfaces/" />
 	<ext script="forceFPSshadow" folder="data/scripts/" />
+	<ext script="rimlight-effect" folder="data/scripts/" />
 
 	<high-memory>
 		<sprite name="grad" x="-100" y="130" sprite="menus/transitionSpr" scrollx="0" scrolly="0.3" scalex="1480" scaley="1.5" flipY="true" updateHitbox="true" color="#99eeee" zoomfactor="0">
@@ -27,8 +28,8 @@
 	<solid name="floorTile2" x="-600" y="654" width="2500" height="300" color="#66ffbb" scrollx="0" scrolly="0.9" />
 	<solid name="floorTile3" x="-600" y="685" width="2500" height="400" color="#66ccdd" scrollx="0" scrolly="0.9" />
 
-	<girlfriend x="600" y="145"/>
-	<dad />
-	<boyfriend x="1100"/>
+	<girlfriend x="600" y="145" ds_hue="-15" ds_saturation="5" ds_brightness="-4" ds_contrast="0"/>
+	<dad 					    ds_hue="-15" ds_saturation="5" ds_brightness="-4" ds_contrast="0"/>
+	<boyfriend x="1100"         ds_hue="-15" ds_saturation="5" ds_brightness="-4" ds_contrast="0"/>
 
 </stage>

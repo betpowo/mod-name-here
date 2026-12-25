@@ -9,12 +9,14 @@ var lastChar = -1;
 var curChar = 0;
 var isFirstLine = true;
 var cutscene = game.subState;
+var SOUND_BLIP_TIME = (60 / 140) * 1000;
+var SOUND_SHIT = IniUtil.parseAsset(Paths.ini('dialogue/blips'));
 
 // trace(SOUND_SHIT['Global']);
 
 function postResetText() {
 	setupBubble(curChar);
-	text._defaultFormat.leading = -13;
+	//text._defaultFormat.leading = -13;
 	text.angle = speakerText.angle = -3 * (flipX ? -1 : 1);
 	text.setPosition(x + 32, y + 32);
 	speakerText.setPosition(x + 7 + (flipX ? 30 : 0), y - 25);
@@ -135,7 +137,7 @@ function update(elapsed) {
 	if (__cachedText != text.text) {
 		__cachedText = text.text;
 		lastLetterTyped = text.text.charAt(text.text.length - 1);
-		// var index = getSoundIndexOf(lastLetterTyped);
+		var index = getSoundIndexOf(lastLetterTyped);
 
 		/*if (index >= 0 && 'aehilmpstv'.split('').indexOf(lastLetterTyped.toLowerCase()) != -1) {
 			blips.loadEmbedded(Paths.sound('dialogue/test/' + lastLetterTyped.toLowerCase(), null, 'wav'));
@@ -151,6 +153,16 @@ function update(elapsed) {
 function postUpdate(elapsed) {
 	text.updateHitbox();
 	text.origin.set(0, 0);
+}
+
+function getSoundIndexOf(l) {
+	if (l.length < 1 || StringTools.isSpace(l))
+		return -1;
+	for (k => v in SOUND_SHIT['Global']) {
+		if (StringTools.contains(k.toLowerCase(), l.toLowerCase()))
+			return Std.parseInt(v);
+	}
+	return -1;
 }
 
 function playBubbleAnim(e) {

@@ -1,5 +1,6 @@
 <!DOCTYPE codename-engine-week>
-<week chars="none,bf,none" sprite="tutorial">
+<!-- "prefix" adds a prefix to all song names -->
+<week name="extras!" chars="none,bf,none" sprite="tutorial" prefix="!extras/">
 	<!-- 
 		basic song element.
 
@@ -20,5 +21,5 @@
 		(in the default variation)
 	-->
 	<song chars="marco,bf" locked="score.carlos"> marco </song>
-	<song chars="marco,bf" locked="score.marco"> new-super-marco-hermano </song>
+	<song chars="marco,bf" locked="score.marco"> marco-number-2 </song>
 </week>

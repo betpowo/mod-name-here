@@ -131,7 +131,7 @@ function create() {
 	descTxt.color = 0x660033;
 	descTxt.borderColor = 0x00010057;
 	add(descTxt);
-	descTxt._defaultFormat.leading = -8;
+	descTxt._defaultFormat.leading = -4;
 	descTxt.updateDefaultFormat();
 
 	board = new FunkinSprite();
@@ -187,7 +187,6 @@ function create() {
 	text.size = 36;
 	insert(500, text);
 	text.fieldWidth = bubble.width - 100;
-	text._defaultFormat.leading = -13;
 	text.updateDefaultFormat();
 
 	spkTxt = new FunkinText(0, 0, -1, 'a', 64);
@@ -335,7 +334,7 @@ function update(elapsed) {
 	if (image.animation.name == 'open' && image.animation.finished) {
 		image.animation.play('idle', true);
 	}
-	if (controls.BACK) {
+	if (controls.BACK || FlxG.mouse.justPressedRight) {
 		Mouse.cursor = 'arrow';
 		persistentUpdate = true;
 		canDoShit = false;
@@ -428,7 +427,7 @@ function changeSelectionGuest(ch, ?force) {
 	nameTxt.scale.set(factor, factor);
 	nameTxt.updateHitbox();
 
-	descTxt.y = Std.int(nameTxt.y + nameTxt.height - 15);
+	descTxt.y = Std.int(nameTxt.y + nameTxt.height - 5);
 }
 
 function changeSelection(cha) {
@@ -474,7 +473,7 @@ function changeSelection(cha) {
 	reading = false;
 	advance();
 
-	descTxt.y = Std.int(nameTxt.y + nameTxt.height - 15);
+	descTxt.y = Std.int(nameTxt.y + nameTxt.height - 5);
 
 	image.animation.play('open', true);
 }

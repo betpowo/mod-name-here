@@ -1,0 +1,9 @@
+<!DOCTYPE codename-engine-character>
+<character y="310" sprite="h-man" camy="93" icon="h-man" color="#FF6666" isGF="false">
+	<anim name="idle-still" anim="idle-still" x="0" y="0" fps="24" loop="true"/>
+	<anim name="idle" anim="idle0" x="44" y="44" fps="24" loop="true"/>
+	<anim name="singLEFT" anim="left" x="96" y="30" fps="24" loop="false"/>
+	<anim name="singDOWN" anim="down" x="23" y="-98" fps="24" loop="false"/>
+	<anim name="singUP" anim="up" x="15" y="84" fps="24" loop="false"/>
+	<anim name="singRIGHT" anim="right" x="-41" y="60" fps="24" loop="false"/>
+</character>

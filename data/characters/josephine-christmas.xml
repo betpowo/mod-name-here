@@ -1,0 +1,18 @@
+<!DOCTYPE codename-engine-character>
+<character x="-75" y="100" sprite="secret/xmas/josie_chrima" camy="125" icon="josephine" color="#FF3366" gameOverChar="die/josephine-christmas-dead" isGF="false">
+	<anim name="idle" anim="idle" loop="true"/>
+	<anim name="singLEFT" anim="left" x="2" y="7"/>
+	<anim name="singDOWN" anim="down" x="1" y="-2"/>
+	<anim name="singUP" anim="up" x="3" y="-1"/>
+	<anim name="singRIGHT" anim="right" x="-4" y="-5"/>
+	<anim name="singLEFTmiss" anim="miss" x="48" fps="8" indices="0"/>
+	<anim name="singDOWNmiss" anim="miss" x="44" fps="8" indices="1"/>
+	<anim name="singUPmiss" anim="miss" x="42" y="2" fps="8" indices="2"/>
+	<anim name="singRIGHTmiss" anim="miss" x="48" y="-4" fps="8" indices="3"/>
+	<anim name="oh" anim="oh" x="15" y="7" indices="0..24"/>
+	<anim name="idle-alt" anim="oh" x="15" y="7" indices="24" loop="true"/>
+	<anim name="singLEFT-alt" anim="oh" x="15" y="7" indices="25..28"/>
+	<anim name="singDOWN-alt" anim="oh" x="15" y="7" indices="29..32"/>
+	<anim name="singUP-alt" anim="oh" x="15" y="7" indices="33..36"/>
+	<anim name="singRIGHT-alt" anim="oh" x="15" y="7" indices="37..40"/>
+</character>

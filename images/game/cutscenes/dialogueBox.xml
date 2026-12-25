@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="dialogueBox.png">
+	<!-- Created with Adobe Animate version 20.5.0.29329 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="border0000" x="1067" y="2" width="365" height="158"/>
+	<SubTexture name="border0001" x="1067" y="2" width="365" height="158"/>
+	<SubTexture name="border0002" x="1067" y="2" width="365" height="158"/>
+	<SubTexture name="border0003" x="1067" y="2" width="365" height="158"/>
+	<SubTexture name="border0004" x="1067" y="162" width="365" height="158"/>
+	<SubTexture name="border0005" x="1067" y="162" width="365" height="158"/>
+	<SubTexture name="border0006" x="1067" y="162" width="365" height="158"/>
+	<SubTexture name="border0007" x="1067" y="162" width="365" height="158"/>
+	<SubTexture name="border0008" x="1067" y="322" width="365" height="158"/>
+	<SubTexture name="border0009" x="1067" y="322" width="365" height="158"/>
+	<SubTexture name="border0010" x="1067" y="322" width="365" height="158"/>
+	<SubTexture name="border0011" x="1067" y="322" width="365" height="158"/>
+	<SubTexture name="border0012" x="1067" y="482" width="365" height="158"/>
+	<SubTexture name="border0013" x="1067" y="482" width="365" height="158"/>
+	<SubTexture name="border0014" x="1067" y="482" width="365" height="158"/>
+	<SubTexture name="border0015" x="1067" y="482" width="365" height="158"/>
+	<SubTexture name="box0000" x="2" y="296" width="1061" height="292" frameX="0" frameY="0" frameWidth="1062" frameHeight="292"/>
+	<SubTexture name="box0001" x="2" y="296" width="1061" height="292" frameX="0" frameY="0" frameWidth="1062" frameHeight="292"/>
+	<SubTexture name="box0002" x="2" y="296" width="1061" height="292" frameX="0" frameY="0" frameWidth="1062" frameHeight="292"/>
+	<SubTexture name="box0003" x="2" y="296" width="1061" height="292" frameX="0" frameY="0" frameWidth="1062" frameHeight="292"/>
+	<SubTexture name="box0004" x="2" y="2" width="1062" height="292"/>
+	<SubTexture name="box0005" x="2" y="2" width="1062" height="292"/>
+	<SubTexture name="box0006" x="2" y="2" width="1062" height="292"/>
+	<SubTexture name="box0007" x="2" y="2" width="1062" height="292"/>
+	<SubTexture name="compact box0000" x="2" y="729" width="1063" height="136" frameX="0" frameY="0" frameWidth="1063" frameHeight="137"/>
+	<SubTexture name="compact box0001" x="2" y="729" width="1063" height="136" frameX="0" frameY="0" frameWidth="1063" frameHeight="137"/>
+	<SubTexture name="compact box0002" x="2" y="729" width="1063" height="136" frameX="0" frameY="0" frameWidth="1063" frameHeight="137"/>
+	<SubTexture name="compact box0003" x="2" y="729" width="1063" height="136" frameX="0" frameY="0" frameWidth="1063" frameHeight="137"/>
+	<SubTexture name="compact box0004" x="2" y="590" width="1063" height="137"/>
+	<SubTexture name="compact box0005" x="2" y="590" width="1063" height="137"/>
+	<SubTexture name="compact box0006" x="2" y="590" width="1063" height="137"/>
+	<SubTexture name="compact box0007" x="2" y="590" width="1063" height="137"/>
+	<SubTexture name="name label0000" x="1067" y="642" width="257" height="111"/>
+	<SubTexture name="name label0001" x="1067" y="642" width="257" height="111"/>
+	<SubTexture name="name label0002" x="1067" y="642" width="257" height="111"/>
+	<SubTexture name="name label0003" x="1067" y="642" width="257" height="111"/>
+</TextureAtlas>

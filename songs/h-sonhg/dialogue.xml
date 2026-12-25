@@ -1,0 +1,55 @@
+<!DOCTYPE codename-engine-dialogue>
+<dialogue box="mnh">
+    <!-- Lines -->
+    <line char="1">
+		ohhhhh my god
+    </line>
+    <line char="1">
+        is that
+    </line>
+    <line char="1">
+        is that an H........ is it....... The H-Man?
+    </line>
+    <line char="0" changeMusic="misc/wacky">
+        h
+    </line>
+    <line char="1">
+        OMH MY GODF IT REALY IS YOU please can i have an autograph
+    </line>
+    <line char="0">
+        ehhhh nahh i dont feel like it
+    </line>
+    <line char="0">
+       i don't really like being known like that anyways
+    </line>
+    <line char="1">
+        aw man :(
+    </line>
+    <line char="1">
+        but i still appreciate you being here. can we uhhh
+    </line>
+    <line char="1">
+        can we uhmmmm uhhhhhhhhhhhh mmmmmmmmmmm uhhhhhhhhhhh hmmmmmmm uhhhhhhhhmmmmmm
+    </line>
+    <line char="1">
+        can we Rap Battle (TM) ?
+    </line>
+    <line char="0">
+        what
+    </line>
+    <line char="1">
+        im a super unknown soundcloud producer bro Please i need the shoutout
+    </line>
+    <line char="2">
+        ...?
+    </line>
+    <line char="1">
+        ok glenda i know were getting the shoutout by locating the bunny either way but Please I Need this
+    </line>
+    <line char="0">
+        ah well, i guess one song couldn't hurt
+    </line>
+    <line char="0">
+        i have no idea how these go im just gonna uhhh, go repeating the sound i am very familiar with:
+    </line>
+</dialogue>

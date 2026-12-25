@@ -9,6 +9,7 @@ public var noteColors = [
 ];
 var shaderMap:Map<Int, CustomShader> = [];
 var hasBrokenFromHit = (FlxG.save.data.comboBreakText == 'breaks');
+var holdCoversGroup = !FlxG.save.data.holdCovers ? null : new FlxSpriteGroup();
 
 function new() {
 	FlxG.camera.bgColor = 0;
@@ -22,7 +23,7 @@ function postCreate() {
 	});
 
 	if (!mobile && FlxG.save.data.middleScroll) {
-		var angles = [90, 0, 180, -90];
+		var angles = [90, 0, 180, -90, 0, 90, 0, 180, -90];
 		strumLines.forEach((s) -> {
 			var gw = getGroupWidth(s);
 			var gh = getGroupHeight(s);
@@ -41,6 +42,10 @@ function postCreate() {
 				}
 			});
 		});
+	}
+
+	if (holdCoversGroup != null) {
+		insert(members.indexOf(strumLines) + 1, holdCoversGroup);
 	}
 }
 
@@ -133,7 +138,7 @@ function onPostStrumCreation(e) {
 
 	lane.extra.get('holdCovers').push(cover);
 	cover.ID = e.strum.ID;
-	insert(members.indexOf(strumLines) + 1, cover);
+	holdCoversGroup.add(cover);
 
 	// stru.extraCopyFields.push('alpha');
 }
@@ -183,7 +188,7 @@ public function newRGBShader(colArray) {
 	var r = colArray[0];
 	var g = colArray[1];
 	var b = colArray[2];
-	var aberration:CustomShader = new CustomShader('rgbPalette');
+	var aberration = FunkinShader.fromFile('rgbPalette');
 	aberration.mult = 1;
 	aberration.r = col2rgbf(r); // [redf(r), greenf(r), bluef(r)];
 	aberration.g = col2rgbf(g); // [redf(g), greenf(g), bluef(g)];

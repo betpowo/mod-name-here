@@ -6,9 +6,13 @@ import openfl.filters.BlurFilter;
  
 
 var mods = [];
+var addons = [];
+var mainAddons = [];
+var addonChecks = [];
 var texts = [];
 var blurs = [];
 var selected = 0;
+var inAddons = false;
 var canSelect = false;
 var selector = null;
 var statix = new FunkinSprite(0, 0, Paths.image('menus/static'));
@@ -17,7 +21,13 @@ var camFollow:FlxObject = new FlxObject(0, 0, 0, 0);
 var cam = new FlxCamera();
 var beep = FlxG.sound.load(FlxAssets.getSound('flixel/sounds/beep'));
 var backText = '?:/';
-
+var addonOnText = '*';
+var addonOffText = '°';
+var addonOffColor = 0x525252;
+var addonOnColor = 0xff6633;
+var offColor = 0xff3366;
+var onColor = 0x33ff66;
+var disabledAddonsCopy;
 function create() {
 	FlxG.cameras.add(cam, false);
 	camera = cam;
@@ -37,13 +47,31 @@ function create() {
 			targetText = translate('mods.backButton');
 		var t = setupText(targetText);
 		if (v == null) {
-			t.color = 0xff3366;
+			t.color = offColor;
 		} else if (v == backText || v == ModsFolder.currentModFolder) {
-			t.color = 0x33ff66;
+			t.color = onColor;
 		}
 		t.alpha = 0.2;
-		t.setPosition(50, 50 + (50 * i));
+		t.setPosition(50, 50 + (40 * i));
 		texts.push(t);
+		add(t);
+	}
+	mainAddons = Paths.getFolderDirectories(Main.pathBack + 'addons');
+	addons = mainAddons.concat(Paths.getFolderDirectories('addons'));
+	disabledAddonsCopy = Options.disabledAddons.copy();
+	for (i => v in addons) {
+		var t = setupText(v);
+		t.color = disabledAddonsCopy.contains(v) ? addonOffColor : (i >= mainAddons.length ? 0xffffff : addonOnColor);
+		t.alpha = 0.2;
+		t.setPosition(FlxG.width - 50 - t.width - 30, 50 + (40 * i));
+		texts.push(t);
+		add(t);
+
+		var t = setupText(disabledAddonsCopy.contains(v) ? addonOffText : addonOnText);
+		t.color = disabledAddonsCopy.contains(v) ? offColor : onColor;
+		t.alpha = 0.2;
+		t.setPosition(FlxG.width - 50 - t.width - 6, 55 + (40 * i));
+		addonChecks.push(t);
 		add(t);
 	}
 
@@ -79,7 +107,7 @@ function setupText(v) {
 	var b = new FunkinText();
 
 	for (i in [t, b]) {
-		i.size = 40;
+		i.size = 32;
 		i.font = Paths.font('5by7.ttf');
 		i.borderColor = 0x000000;
 		i.borderSize = 0;
@@ -107,27 +135,62 @@ function update(elapsed) {
 		changeSelection(1);
 	if (controls.UP_P || FlxG.mouse.wheel == 1)
 		changeSelection(-1);
+	if (controls.CHANGE_MODE && addons.length > 0) {
+		inAddons = !inAddons;
+		changeSelection(0);
+		beep.pitch = 2 / 3;
+		beep.play(true);
+	}
 	if (controls.ACCEPT) {
-		canSelect = false;
-		if (mods[selected] != backText) {
-			doStatic(0.6, () -> {
-				FlxG.camera.visible = false;
-				ModsFolder.switchMod(mods[selected]);
-			});
+		if (inAddons) {
+			var i = selected - mods.length;
+			if (disabledAddonsCopy.contains(addons[i])) {
+				disabledAddonsCopy.remove(addons[i], true);
+				texts[selected].color = (i >= mainAddons.length ? 0xffffff : addonOnColor);
+				addonChecks[i].text = addonOnText;
+				addonChecks[i].color = onColor;
+				beep.pitch = 0.4;
+				beep.play(true);
+			} else {
+				disabledAddonsCopy.push(addons[i], true);
+				texts[selected].color = addonOffColor;
+				addonChecks[i].text = addonOffText;
+				addonChecks[i].color = offColor;
+				beep.pitch = 0.25;
+				beep.play(true);
+			}
 		} else {
-			exit();
+			canSelect = false;
+			if (mods[selected] != backText) {
+				doStatic(0.6, () -> {
+					FlxG.camera.visible = false;
+					Options.disabledAddons = disabledAddonsCopy;
+					ModsFolder.switchMod(mods[selected]);
+				});
+			} else {
+				exit();
+			}
 		}
 	}
 
-	if (controls.BACK) {
+	if (controls.BACK || FlxG.mouse.justPressedRight) {
 		canSelect = false;
 		exit();
+	}
+
+	for (x => i in addonChecks) {
+		i.alpha = texts[x + mods.length].alpha;
 	}
 
 	for (i in blurs) {
 		i.text.setPosition(i.tracker.x, i.tracker.y);
 		i.text.color = i.tracker.color;
 		i.text.alpha = i.tracker.alpha * FlxG.random.float(0.7, 1);
+		i.text.flipX = i.tracker.flipX;
+		i.text.flipY = i.tracker.flipY;
+		if (i.text.text != i.tracker.text) {
+			i.text.text = i.tracker.text;
+		}
 	}
 }
 
@@ -140,19 +203,24 @@ function exit() {
 	});
 }
 
+var lastInAddons = null;
 function changeSelection(ch) {
 	var t = texts[selected];
 	t.alpha = 0.2;
 
-	selected = FlxMath.wrap(selected + ch, 0, mods.length - 1);
+	selected = FlxMath.wrap(selected + ch, 0, (inAddons ? addons : mods).length - 1);
+	if (inAddons) selected += mods.length;
 
+	lastInAddons = inAddons;
 	var t = texts[selected];
 	t.alpha = 1;
 
-	selector.setPosition(t.x - 30, t.y - 4);
-	selector.color = t.color;
+	selector.text = inAddons ? '<' : '>';
+	selector.setPosition(inAddons ? (t.x + t.width + 30) : (t.x - 30), t.y - 4);
+	selector.color = inAddons ? 0xffffff : t.color;
 	camFollow.y = t.y;
 
+	beep.pitch = 1;
 	beep.play(true);
 }
 

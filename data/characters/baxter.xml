@@ -1,5 +1,7 @@
 <!DOCTYPE codename-engine-character>
-<character y="350" flipX="true" camx="-100" camy="51" isPlayer="true" icon="baxter" color="#2EAEAC" gameOverChar="die/baxter-dead" isGF="false">
+<character sprite="baxter/basic" y="350" flipX="true" camx="-100" camy="51" isPlayer="true" icon="baxter" color="#2EAEAC" gameOverChar="die/baxter-dead" isGF="false">
+	<spritesheet path="characters/baxter/extra" />
+	
 	<anim name="idle" anim="idle"/>
 	<anim name="singLEFT" anim="left" x="45" y="-15"/>
 	<anim name="singDOWN" anim="down" x="10" y="-43"/>

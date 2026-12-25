@@ -29,6 +29,7 @@ function getRankTrueName() {
 
 // fnf dev ass function
 function getRankDataName() {
+	if (forceLossSprites) return 'LOSS';
 	if (targetNum == 100)
 		return 'PERFECT_GOLD';
 	if (rank == 'shit')
@@ -98,7 +99,7 @@ function getRankMiscData() {
 
 function shouldForceLoss() {
 	var sog = PlayState.SONG.meta.name;
-	if ((['weird-song'].indexOf(sog) != -1) || ((sog == 'tu-madre' && PlayState.isStoryMode))) {
+	if ((['weird-song', 'fword'].indexOf(sog) != -1) || ((sog == 'tu-madre' && PlayState.isStoryMode))) {
 		return true;
 	}
 	return false;
@@ -532,8 +533,26 @@ var canPress = true;
 var moveVelocity = 0;
 var filter;
 var showStupidMessage = false;
+var doFWordTransition = (PlayState.SONG.meta.name == 'jingle-balls') && FunkinSave.getSongHighscore('fword', 'normal').score == 0;
+// doFWordTransition = true;
 
 function postUpdate(elapsed) {
+	if (showStupidMessage) {
+		showStupidMessage = false;
+		NativeAPI.showMessageBox('Codename Engine Crash Handler', [
+			'Uncaught Error:Null Object Reference',
+			'',
+			'(funkin/backend/MusicBeatState.hx) MusicBeatState.tryUpdate() - line 155',
+			'(flixel/FlxGame.hx) FlxGame.update() - line 719',
+			'(flixel/FlxGame.hx) FlxGame.step() - line 655',
+			'(flixel/FlxGame.hx) FlxGame._enterFrame() - line 522',
+			'(funkin/backend/system/FunkinGame.hx) FunkinGame.__enterFrame() - line 37',
+			'(openfl/display/DisplayObjectContainer.hx) DisplayObjectContainer.__enterFrame() - line 760',
+			'(openfl/display/MovieClip.hx) MovieClip.__enterFrame() - line 342',
+			'(openfI/dispIay/DisplayObjectContainer.hx) DisplayObjectContainer.__enterFrame() - line 760',
+		].join('\n'), 0x10);
+		return;
+	}
 	var fsc = FlxMath.fastSinCos(STUPID_ANGLE * (Math.PI / 180));
 	if (_timeUntilScroll < 0) {
 		_timeUntilScroll = 0;
@@ -588,7 +607,7 @@ function postUpdate(elapsed) {
 
 	var pressedEnter:Bool = controls.ACCEPT || controls.BACK;
 
-	if (FlxG.onMobile) {
+	if (mobile) {
 		for (touch in FlxG.touches.list) {
 			if (touch.justPressed) {
 				pressedEnter = true;
@@ -598,6 +617,21 @@ function postUpdate(elapsed) {
 
 	if (pressedEnter && canPress) {
 		canPress = false;
+		// that spooky mix reference
+		if (doFWordTransition) {
+			var sound = FlxG.sound.load(Paths.sound('Lights_Shut_off'));
+			sound.onComplete = function() {
+				import funkin.backend.MusicBeatState;
+
+				MusicBeatState.skipTransIn = MusicBeatState.skipTransOut = true;
+				FlxG.switchState(new ModState('mnh/FWordTransition'));
+			};
+			sound.play();
+			FlxG.sound.music.stop();
+			FlxG.camera.visible = false;
+			showStupidMessage = true;
+			return;
+		}
 		if (FlxG.sound.music != null) {
 			forceTween().tween(FlxG.sound.music, {volume: 0}, 0.8, {
 				onComplete: (_) -> {

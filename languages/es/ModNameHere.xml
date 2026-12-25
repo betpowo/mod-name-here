@@ -12,6 +12,8 @@
         <group name="Misc" prefix="misc.">
             <str id="warningTitle">ADVERTENCIA</str>
             <str id="warningText">Este mod *no* es gracioso, y contiene luces intermitentes.\nTambién usa varios shaders, algunos no se pueden quitar.\nAl continuar, usted acepta *todo* lo que pasará.</str>
+            <str id="guestTitle">¡saludos especiales!</str> <!-- como mierda lo traduzco de verdad -->
+            <str id="antGhostTap">¡puedes ghost tapear con las hormigas!</str>
         </group>
         <group name="Pause" prefix="pause.">
             <str id="by">por {0}</str>
@@ -31,6 +33,29 @@
         </group>
         <group name="MainMenu" prefix="main.">
             <str id="bottomText">mod name here v{0}\ncne v{1} ({2})\n[{3}] para cambiar mods,\n¿pero porqué lo harías?</str>
+        </group>
+        <group name="StoryMenu" prefix="story.">
+            <str id="title">¡historia!</str>
+            <str id="bottomText">* mapa no representativo del mundo actual.</str>
+            <str id="scoreFormat">PTJ:{0} - {1}%</str>
+            <str id="yah">seh</str>
+            <str id="nah">noh</str>
+
+            <group name="WeekNames" prefix="names.">
+                <str id="your-new-week">Tu nueva semana</str>
+                <str id="h-is-for">H significa...</str>
+                <str id="bittersweet">Agridulce</str>
+                <str id="loves-me-not">No me quiere</str>
+                <str id="seabreeze">Brisa de mar</str>
+                <str id="roots">Raíces</str>
+
+                <!--
+                    NOTE: it actually translates to "negocio sospechoso",
+                    but that doesn't contain any fish joke so i added it myself,
+                    this actually translates to smth like "fishing (f9r) help"
+                -->
+                <str id="fishy-business">Pescando ayuda</str>
+            </group>
         </group>
         <group name="FreeplayMenu" prefix="fp.">
             <str id="title">¡freeplay!</str>

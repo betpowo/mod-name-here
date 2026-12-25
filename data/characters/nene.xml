@@ -5,7 +5,7 @@
 	<anim x="-123" loop="false" y="56" fps="24" anim="ComboCheer0" name="combo50"/>
 	<anim x="0" loop="false" y="0" fps="24" anim="Laugh0" indices="0,1,2,3,4,5,6,7,8,9,10,11,7,8,9,19,11,7,8,9,10,11" name="drop70"/>
 	<anim x="0" loop="false" y="0" fps="24" anim="Laugh0" indices="0,1,2,3,4,5,6,7,8,9,10,11,7,8,9,10,11,7,8,9,10,11,7,8,9,10,11,7,8,9,10,11,7,8,9,10,11" name="laughCutscene"/>
-	<anim x="-40" loop="false" y="-19" fps="24" anim="ComboFawn0" indices="0,1,2,3,4,5,6,4,5,6,4,5,6,4,5,6" name="combo100"/>
+	<anim x="-40" loop="false" y="-19" fps="24" anim="ComboFawn0" indices="0,1,2,3,4,5,6,4,5,6,4,5,6,4,5,6" name="combo200"/>
 	<anim x="0" loop="false" y="51.5" fps="24" anim="KnifeRaise0" name="raiseKnife"/>
 	<anim x="-98.5" loop="false" y="51.5" fps="24" anim="KnifeIdle0" name="idleKnife"/>
 	<anim x="134.5" loop="false" y="51" fps="24" anim="KnifeLower0" name="lowerKnife" indices="0,1,2,3,4,5,6,7,8,9" />

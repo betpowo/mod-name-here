@@ -1,0 +1,26 @@
+<!DOCTYPE codename-engine-week>
+<week name="Seabreeze" chars="none,bf,none" sprite="week5" difficulties="pico" icon="mae" x="-300" y="1000" bgColor="#66cccc">
+	<sprites back="true">
+		<sprite sprite="fuck" x="220" y="30"/>
+		<sprite sprite="buildings" x="80" y="-150" scale="0.7" updateHitbox="true"/>
+		<sprite blend="add" sprite="lights" x="90" y="-155" scale="0.7" updateHitbox="true">
+		</sprite>
+		<exec>
+			var measure = Conductor.curMeasure;
+			var colors = [0xff3366, 0xff9966, 0xffffcc, 0xccff66, 0x66cccc, 0x6699ff, 0x9900ff, 0xff66cc];
+			function _update() {
+				if (!FlxG.state.persistentUpdate) return;
+				if (measure != Conductor.curMeasure) {
+					measure = Conductor.curMeasure;
+					lights.color = colors[measure % colors.length];
+				}
+				lights.alpha = FlxMath.lerp(1, 0.3, FlxEase.sineIn(Conductor.curMeasureFloat % 1));
+			}
+			function _destroy() {
+				FlxG.signals.postUpdate.remove(_update);
+			}
+			FlxG.signals.postUpdate.add(_update);
+			FlxG.signals.preStateSwitch.addOnce(_destroy);
+		</exec>
+	</sprites>
+</week>

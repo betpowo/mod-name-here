@@ -1,0 +1,14 @@
+<!DOCTYPE codename-engine-character>
+<character x="50" y="14" flipX="true" camy="180" isPlayer="true" icon="dad" color="#AE66CE" defFps="12">
+	<ext script="vslice-sustain-anims"/>
+	<anim name="idle" anim="idle" fps="6" loop="true"/>
+	<anim name="singLEFT" anim="left" x="112"/>
+	<anim name="singLEFT-loop" anim="left" x="112" loop="true" indices="1..3"/>
+	<anim name="singDOWN" anim="down" x="13" y="-124"/>
+	<anim name="singDOWN-loop" anim="down" x="13" y="-124" loop="true" indices="1..3"/>
+	<anim name="singUP" anim="up" x="-23" y="31"/>
+	<anim name="singUP-loop" anim="up" x="-23" y="31" loop="true" indices="1..3"/>
+	<anim name="singRIGHT" anim="right" y="-4"/>
+	<anim name="singRIGHT-loop" anim="right" y="-4" loop="true" indices="1..3"/>
+	<anim name="WHAT" anim="WHAT" x="-19" y="27" loop="true"/>
+</character>

@@ -1,0 +1,19 @@
+{
+  "name": "Boyfriend (Mod Name Here)",
+  "artist": "SlashJaye",
+  "______comment": [
+    "when its a number it will autofill the array with 'baxterSticker#'",
+    "where # is a range from 1 to the specific number"
+  ],
+  "stickers": {
+    "baxter": 3,
+    "glenda": 3,
+    "betpo": 3,
+    "josephine": 3,
+    "misc": 5
+  },
+  "stickerPacks": {
+    "tutorial": ["baxter", "glenda"],
+    "all": ["baxter", "glenda", "betpo", "josephine", "misc"]
+  }
+}

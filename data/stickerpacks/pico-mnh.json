@@ -1,0 +1,17 @@
+{
+  "name": "Pico (Mod Name Here)",
+  "artist": "PhantomArcade3K",
+  "______comment": [
+    "temporary file, idk if there will be philip specific stickers so lol"
+  ],
+  "folder": "pico",
+  "stickers": {
+    "nene": 3,
+    "pico": 3,
+    "misc": 5
+  },
+  "stickerPacks": {
+    "tutorial": ["pico", "nene"],
+    "all": ["pico", "nene", "misc"]
+  }
+}

@@ -1,5 +1,6 @@
 import funkin.menus.ui.effects.WaveEffect;
 import flixel.addons.display.FlxBackdrop;
+import flixel.util._FlxColor.FlxColor_Impl_ as FlxColorImpl;
 
 final quotes = CoolUtil.coolTextFile(Paths.file('interfaces/mnh-pause-quotes.txt'));
 
@@ -11,15 +12,20 @@ final pauseCam = new FlxCamera();
 final bg = new FunkinSprite().makeSolid(FlxG.width, FlxG.width, -1);
 final bgSwirl = new FunkinSprite().makeSolid(FlxG.width, FlxG.width, -1);
 final songColor = CoolUtil.getColorFromDynamic(PlayState.SONG.meta.color ?? '#717171');
-var whiteColor = FlxColor.interpolate(songColor, FlxColor.WHITE, 0.9);
-var blackColor = FlxColor.interpolate(songColor, FlxColor.BLACK, 0.75);
-var split = getRGBArray(blackColor);
-blackColor = FlxColor.fromRGB(
-	Std.int(Math.max(0.1, Math.min(split[0] * 2 * 0.8, 1)) * 255),
-	Std.int(Math.max(0.1, Math.min(split[1] * 2 * 0.5, 1)) * 255),
-	Std.int(Math.max(0.1, Math.min(split[2] * 2 * 1.0, 1)) * 255)
-, 255);
+var whiteColor = FlxColor.interpolate(songColor, 0xffffffff, 0.9);
+var blackColor = songColor;
+var shit = getLuminance(songColor);
+var shat = FlxColorImpl.get_saturation(blackColor);
+if (Math.isNaN(shat)) shat = 0;
 
+blackColor = FlxColor.multiply(FlxColor.fromHSB(
+	FlxColorImpl.get_hue(blackColor),
+	// ???????
+	shat * 2.6,
+	Math.max(0.3, (FlxColorImpl.get_brightness(blackColor) * 0.7) - 0.3)
+), FlxColor.interpolate(0x7433bc, 0xffffff, (Math.pow(Math.abs(((shit * shat) - 0.5) * 2), 3))));
+blackColor = FlxColor.interpolate(blackColor, FlxColorImpl.getLightened(blackColor, Math.pow(shit, 1.3) * 0.4),
+			0.6 * ((((songColor >> 8) & 0xff) / 255) + 0.35 * (((songColor >> 16) & 0xff) / 255) - 0.6 * (((songColor >> 0) & 0xff) / 255)));
 function getInverted(inp) {
 	var out = ((FlxColor.WHITE - inp) & 0xffffff) + (inp & 0xff000000);
 	return out;
@@ -41,13 +47,18 @@ gmShadow.mult = 1;
 gmDeselect.white = getRGBArray(getLuminance(blackColor) < 0.34 ? blackColor : getInverted(blackColor));
 gmDeselect.black = getRGBArray(getLuminance(blackColor) < 0.34 ? 0xff000000 : getInverted(whiteColor));
 
+gmDeselect.white[3] = gmDeselect.black[3] = 1;
+
 gmShadow.white = gmShadow.black = getRGBArray(getInverted(blackColor));
+gmShadow.white[3] = gmShadow.black[3] = 1;
 
 gmSelect.white = getRGBArray(songColor);
 gmSelect.black = getRGBArray(getLuminance(songColor) > 0.7 ? blackColor : whiteColor);
+gmSelect.white[3] = gmSelect.black[3] = 1;
 
 gmSong.white = getRGBArray(blackColor);
 gmSong.black = getRGBArray(getLuminance(songColor) < 0.2 ? whiteColor : songColor);
+gmSong.white[3] = gmSong.black[3] = 1;
 
 var shadowText = new Alphabet(-999, -999, '', 'silly');
 var ____empty = []; var wiggleEffect = [effect];
@@ -112,7 +123,7 @@ function create(event) {
 	dumpTxt.borderColor = 0x0;
 	dumpTxt.size = 40;
 	dumpTxt.text = StringTools.replace(FlxG.random.getObject(quotes), '\\n', '\n');
-	dumpTxt.drawFrame(true);
+	dumpTxt.draw();
 
 	for (i in 0...2) {
 		var txt = new FlxBackdrop().makeGraphic(dumpTxt.width, dumpTxt.height, FlxColor.TRANSPARENT);
@@ -158,6 +169,7 @@ function create(event) {
 		add(t);
 	}
 
+	songTextShadow.alpha = 0.5;
 	songTextShadow.blend = BlendMode.SUBTRACT;
 	songTextShadow.effects = wiggleEffect;
 	add(songTextShadow);
@@ -195,7 +207,18 @@ function update(elapsed) {
 	stupidTimer = Math.max(stupidTimer - elapsed * 2, 0);
 
 	if (mobile) {
-		// todo
+		var pos = touchPos(FlxG.mouse);
+		var itemIndex = Math.floor((((pos.y) - FlxG.height * 0.5) / itemHeight)) + (menuItems.length * 0.5);
+		if (curSelected != itemIndex && FlxMath.inBounds(itemIndex, 0, menuItems.length - 1)) {
+			curSelected = -1;
+			changeSelection(itemIndex + 1);
+		}
+		if (FlxG.mouse.justReleased && FlxMath.inBounds(itemIndex, 0, menuItems.length - 1)) {
+			doEndFlash = flashers.contains(menuItems[curSelected]);
+			selectOption();
+			FlxG.sound.play(Paths.sound('quick-panel/close-tab-click'), Options.volumeSFX).persist = true;
+		}
+		pos.put();
 	} else {
 		if (controls.DOWN_P)
 			changeSelection(1);
@@ -205,15 +228,15 @@ function update(elapsed) {
 		if (FlxG.mouse.wheel != 0) {
 			changeSelection(-FlxG.mouse.wheel);
 		}
+		if (controls.ACCEPT || FlxG.mouse.justPressed) {
+			doEndFlash = flashers.contains(menuItems[curSelected]);
+			selectOption();
+			FlxG.sound.play(Paths.sound('quick-panel/close-tab-click'), Options.volumeSFX).persist = true;
+		}
 	}
 
 	if (!mobile && FlxG.mouse.justPressedRight) {
 		close();
-		FlxG.sound.play(Paths.sound('quick-panel/close-tab-click'), Options.volumeSFX).persist = true;
-	}
-	if ((!mobile && controls.ACCEPT || FlxG.mouse.justPressed) || (mobile && (curSelected != -1 && FlxG.mouse.justReleased))) {
-		doEndFlash = flashers.contains(menuItems[curSelected]);
-		selectOption();
 		FlxG.sound.play(Paths.sound('quick-panel/close-tab-click'), Options.volumeSFX).persist = true;
 	}
 
@@ -254,6 +277,7 @@ function update(elapsed) {
 		shadowText.setPosition(curText.x + 5, curText.y + 9);
 		shadowText.scale.set(curText.scale.x, curText.scale.y);
 		shadowText.updateHitbox();
+		shadowText.alpha = curText.alpha * 0.5;
 	}
 }
 

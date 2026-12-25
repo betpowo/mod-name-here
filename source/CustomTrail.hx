@@ -21,26 +21,29 @@ class CustomTrail extends FlxSprite {
             __intervalTimer = interval;
 
             // cant use FunkinSprite.copyFrom , animOffsets.copy messes up point pool
-            final trail = new FunkinSprite();
-			trail.setPosition(parent.x, parent.y);
-			trail.frame = parent.frame;
-			trail.antialiasing = parent.antialiasing;
-			trail.scale.set(parent.scale.x, parent.scale.y);
-			trail.updateHitbox();
-			trail.offset.set(parent.offset.x, parent.offset.y);
-            trail.frameOffset.set(parent.frameOffset.x, parent.frameOffset.y);
-            trail.scrollFactor.set(parent.scrollFactor.x, parent.scrollFactor.y);
-			trail.skew.set(parent.skew.x, parent.skew.y);
-			trail.zoomFactor = parent.zoomFactor;
-			trail.angleFactor = parent.angleFactor;
-            trail.shader = parent.shader;
-			final ct = parent.colorTransform;
-			trail.setColorTransform(ct.redMultiplier, ct.greenMultiplier, ct.blueMultiplier, ct.alphaMultiplier,
-									ct.redOffset, ct.greenOffset, ct.blueOffset, ct.alphaOffset);
-			trail.color = parent.color;
-			trail.alpha = parent.alpha;
-            members.push(trail);
-            memberAdded.dispatch(trail);
+            if (parent.visible) {
+                final trail = new FunkinSprite();
+                trail.setPosition(parent.x, parent.y);
+                trail.frame = parent.frame;
+                trail.antialiasing = parent.antialiasing;
+                trail.scale.set(parent.scale.x, parent.scale.y);
+                trail.updateHitbox();
+                trail.offset.set(parent.offset.x, parent.offset.y);
+                trail.frameOffset.set(parent.frameOffset.x, parent.frameOffset.y);
+                trail.scrollFactor.set(parent.scrollFactor.x, parent.scrollFactor.y);
+                trail.skew.set(parent.skew.x, parent.skew.y);
+                trail.zoomFactor = parent.zoomFactor;
+                trail.angleFactor = parent.angleFactor;
+                trail.angle = parent.angle;
+                trail.shader = parent.shader;
+                final ct = parent.colorTransform;
+                trail.setColorTransform(ct.redMultiplier, ct.greenMultiplier, ct.blueMultiplier, ct.alphaMultiplier,
+                                        ct.redOffset, ct.greenOffset, ct.blueOffset, ct.alphaOffset);
+                trail.color = parent.color;
+                trail.alpha = parent.alpha;
+                members.push(trail);
+                memberAdded.dispatch(trail);
+            }
 
             var i = 0;
             while (i < members.length) {
@@ -48,7 +51,7 @@ class CustomTrail extends FlxSprite {
                 bleh.alpha -= alphaStep;
                 if (bleh.alpha <= 0) {
                     memberRemoved.dispatch(bleh);
-                    members.remove(bleh, true);
+                    members.remove(bleh);
                     bleh.destroy();
                 } else {
                     i += 1;

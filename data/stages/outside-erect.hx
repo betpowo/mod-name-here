@@ -27,12 +27,12 @@ function postCreate() {
 	}
 	floorTile1.scrollFactor.y = 0.3;
 
-	var charShader = newAdjustColor(-10, -3, -4, 20);
+	/*var charShader = newAdjustColor(-10, -3, -4, 20);
 	for (_ in strumLines.members) {
 		for (i in _.characters) {
 			i.shader = charShader;
 		}
-	}
+	}*/
 
 	var bgShader = newAdjustColor(-30, 100, 20, 40);
 	house.shader = cardboard.shader = bgShader;

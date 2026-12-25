@@ -1,0 +1,51 @@
+<!DOCTYPE codename-engine-week>
+<week name="H Is For..." chars="none,bf,none" sprite="week2" difficulties="normal" icon="h-man" x="-130" y="1750" bgColor="#ff6666">
+	<song chars="h-man,baxter">
+		h-sonhg
+	</song>
+	<sprites>
+		<sprite sprite="road" x="210" y="-250"/>
+		<sprite blend="add" name="spotlight1" sprite="spotlight" x="-950" y="-650" color="#ff9933">
+			<property type="float" name="origin.y" value="941"/>
+		</sprite>
+		<sprite blend="add" name="spotlight2" sprite="spotlight" x="-71" y="-750" color="#ff9933">
+			<property type="float" name="origin.y" value="941"/>
+		</sprite>
+		<sprite sprite="palooza" x="-507" y="-230"/>
+
+		<hitbox x="70" y="-600" width="40" height="370"/>
+		<hitbox x="-380" y="-150" width="500" height="20" angle="-18"/>
+		<hitbox x="-700" y="50" width="400" height="20" angle="-39"/>
+		<hitbox x="-600" y="300" width="500" height="20" angle="39"/>
+		<hitbox x="-200" y="450" width="1000" height="20"/>
+
+		<npc name="cones" x="80" y="-700" color="#ff9966" if="week://loves-me-not">
+			<hitbox x="-20" y="-200" width="40" height="400"/>
+			<sprite sprite="cones" type="loop">
+				<anim name="idle" anim="cones" loop="true" fps="12"/>
+			</sprite>
+
+			<line>halt! you shan't cross the street!</line>
+			<line>...</line>
+			<line>what?! you thought we were just regular street cones???</line>
+			<line>we're a tribe, and you're foolish to think you can start messing with us!</line>
+			<line>you shall scram...! ........!!! for now...!</line>
+		</npc>
+
+		<exec>
+			var time = 0;
+			function update() {
+				var elapsed = FlxG.elapsed;
+				if (FlxG.state.persistentUpdate) time += elapsed;
+
+				spotlight1.angle = Math.cos(time * 0.53) * 25;
+				spotlight2.angle = Math.sin(time * 0.53) * 25;
+			}
+			function destroy() {
+				FlxG.signals.postUpdate.remove(update);
+			}
+			FlxG.signals.postUpdate.add(update);
+			FlxG.signals.preStateSwitch.addOnce(destroy);
+		</exec>
+	</sprites>
+</week>

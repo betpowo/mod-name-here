@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="phoneUI.png">
+	<!-- Created with Adobe Animate version 20.5.0.29329 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="location0000" x="2" y="2" width="87" height="125"/>
+	<SubTexture name="location0001" x="180" y="2" width="84" height="123" frameX="-3" frameY="-2" frameWidth="87" frameHeight="125"/>
+	<SubTexture name="location0002" x="91" y="2" width="87" height="125"/>
+	<SubTexture name="song-icon-10000" x="265" y="166" width="81" height="79" frameX="-1" frameY="-1" frameWidth="83" frameHeight="80"/>
+	<SubTexture name="song-icon-10001" x="266" y="2" width="83" height="80"/>
+	<SubTexture name="song-icon-20000" x="348" y="166" width="81" height="79" frameX="-1" frameY="-1" frameWidth="83" frameHeight="80"/>
+	<SubTexture name="song-icon-20001" x="351" y="2" width="83" height="80"/>
+	<SubTexture name="song-icon-30000" x="172" y="209" width="81" height="79" frameX="-1" frameY="-1" frameWidth="83" frameHeight="80"/>
+	<SubTexture name="song-icon-30001" x="266" y="84" width="83" height="80"/>
+	<SubTexture name="song-icon-40000" x="2" y="211" width="81" height="79" frameX="-1" frameY="-1" frameWidth="83" frameHeight="80"/>
+	<SubTexture name="song-icon-40001" x="351" y="84" width="83" height="80"/>
+	<SubTexture name="song-icon-50000" x="85" y="211" width="81" height="79" frameX="-1" frameY="-1" frameWidth="83" frameHeight="80"/>
+	<SubTexture name="song-icon-50001" x="180" y="127" width="83" height="80"/>
+	<SubTexture name="song-icon-60000" x="255" y="247" width="81" height="79" frameX="-1" frameY="-1" frameWidth="83" frameHeight="80"/>
+	<SubTexture name="song-icon-60001" x="2" y="129" width="83" height="80"/>
+	<SubTexture name="song-icon-70000" x="338" y="247" width="81" height="79" frameX="-1" frameY="-1" frameWidth="83" frameHeight="80"/>
+	<SubTexture name="song-icon-70001" x="87" y="129" width="83" height="80"/>
+</TextureAtlas>

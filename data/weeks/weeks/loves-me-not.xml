@@ -1,0 +1,10 @@
+<!DOCTYPE codename-engine-week>
+<week name="Loves Me Not" chars="none,bf,none" sprite="week4" difficulties="normal" icon="amanda" x="500" y="1057" bgColor="#ff99cc">
+	<sprites>
+		<sprite sprite="road" x="180" y="450"/>
+		<sprite sprite="store" x="290" y="20"/>
+		<hitbox x="650" y="-400" width="20" height="1280"/>
+		<hitbox x="-90" y="-300" width="1000" height="20" angle="20"/>
+		<hitbox x="150" y="-100" width="300" height="260" angle="50"/>
+	</sprites>
+</week>

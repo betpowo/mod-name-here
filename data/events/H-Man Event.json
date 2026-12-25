@@ -1,0 +1,14 @@
+{
+	"params": [
+		{
+			"name": "Target",
+			"type": "StrumLine",
+			"defaultValue": 1
+		},
+		{
+			"name": "Hits",
+			"type": "Int(1, 100, 1)",
+			"defaultValue": 10
+		}
+	]
+}

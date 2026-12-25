@@ -1,20 +1,20 @@
 <!DOCTYPE codename-mod-options>
-<menu name="Mod Name Here" desc="Modify mod options here">
-	<menu name="Playstyle Options" desc="Change options for scoring, if needed">
-		<checkbox id="pbot" name="Points Based On Timing" desc="If checked, the score will not be fixed to a note's judgement, forcing you to play better (trust), added in Base Game v0.3.0" />
-		<checkbox id="comboBreakGhost" name="Ghost Broken Notes" desc="If checked, notes that were hit with a Shit rating will become ghost notes, added in Base Game v0.3.0" />
-		<choice id="comboBreakText" name="Miss Text" desc="Will change the misses text in the HUD (has no effect if Ghost Tapping is off) ; 'MISSES' = always Misses ; 'ADAPTIVE' = becomes Combo Breaks when getting a Shit rating ; 'BREAKS' = always Combo Breaks">
+<menu name="Mod Name Here" desc="modify mod options here">
+	<menu name="Playstyle Options" desc="change options for scoring, if needed">
+		<checkbox id="pbot" name="Points Based On Timing" desc="if checked, the score will not be fixed to a note's judgement, forcing you to play better (trust)" />
+		<checkbox id="comboBreakGhost" name="Ghost Broken Notes" desc="if checked, notes that were hit with a shit rating will become ghost notes" />
+		<choice id="comboBreakText" name="Miss Text" desc="will change the misses text in the hud (has no effect if ghost tapping is off) ; 'MISSES' = always Misses ; 'ADAPTIVE' = becomes Combo Breaks when getting a Shit rating ; 'BREAKS' = always Combo Breaks">
 			<value name="Misses" value="misses"/>
 			<value name="Adaptive" value="adaptive"/>
 			<value name="Breaks" value="breaks"/>
 		</choice>
-		<checkbox id="susLink" name="Sustains as One Note" desc="If checked, missing a hold note won't leave the rest of the pieces to be missed so you dont get 3 million misses from just one note" />
+		<checkbox id="susLink" name="Sustains as One Note" desc="if checked, missing a hold note won't leave the rest of the pieces to be missed so you dont get 3 million misses from just one note" />
 	</menu>
 
-	<checkbox id="middleScroll" name="Middlescroll" desc="If checked, player notes will be in the middle of the screen" />
-	<checkbox id="compact" name="Compact UI" desc="If checked, will only display the health bar and score, so it doesn't clutter the screen a lot" />
-	<checkbox id="enableSubs" name="Subtitles" desc="If checked, will show subtitles, what else do you expect..?" />
-	<checkbox id="holdCovers" name="Hold Covers" desc="If checked, holding a note will show a special effect, added in Base Game v0.3.0" />
+	<checkbox id="middleScroll" name="Middlescroll" desc="if checked, player notes will be in the middle of the screen" />
+	<checkbox id="compact" name="Compact UI" desc="if checked, will only display the health bar and score, so it doesn't clutter the screen a lot" />
+	<checkbox id="enableSubs" name="Subtitles" desc="if checked, will show subtitles, what else do you expect..?" />
+	<checkbox id="holdCovers" name="Hold Covers" desc="if checked, holding a note will show a special effect" />
 
 	<choice id="choiceExample" name="Choice Example">
 		<value name="Disabled" value="disabled"/>
@@ -22,9 +22,9 @@
 		<value name="jersey club beat" value="jersey"/>
 		<value name="All" value="all"/>
 	</choice>
-	<number id="bumpscocity" name="Bumpscocity" min="0" max="1000" change="100" desc="Controls how bumpscocious the gameplay is."/>
+	<number id="bumpscocity" name="Bumpscocity" min="0" max="1000" change="100" desc="controls how bumpscocious the gameplay is."/>
 
-	<menu name="Pneumonoultramicroscopicsilicovolcanoconiosis Options" desc="What">
+	<menu name="Pneumonoultramicroscopicsilicovolcanoconiosis Options" desc="what">
 		<checkbox id="breathing" name="enable breathing" />
 	</menu>
 </menu>

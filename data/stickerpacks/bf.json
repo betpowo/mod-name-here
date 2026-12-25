@@ -1,0 +1,17 @@
+{
+  "name": "Boyfriend",
+  "artist": "PhantomArcade3K",
+  "stickers": {
+    "bf": 3,
+    "dad": 3,
+    "pico": 3,
+    "mom": 3,
+    "monster": 3,
+    "gf": 3
+  },
+  "stickerPacks": {
+    "tutorial": ["bf", "gf"],
+    "parents": ["dad", "mom"],
+    "all": ["bf", "gf", "dad", "mom", "monster", "pico"]
+  }
+}

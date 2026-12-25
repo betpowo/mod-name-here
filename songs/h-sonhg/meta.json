@@ -1,0 +1,19 @@
+{
+	"customValues": {
+		"composer": "chris (ft. phoneyo)",
+		"stars": "6"
+	},
+	"color": "#FF6666",
+	"opponentModeAllowed": true,
+	"difficulties": [
+		"normal"
+	],
+	"icon": "h-man",
+	"volume": 1,
+	"coopAllowed": true,
+	"stepsPerBeat": 4,
+	"displayName": "h sonhg",
+	"beatsPerMeasure": 4,
+	"needsVoices": false,
+	"bpm": 177
+}

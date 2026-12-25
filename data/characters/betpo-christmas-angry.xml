@@ -1,0 +1,18 @@
+<!DOCTYPE codename-engine-character>
+<character x="44" y="349" sprite="secret/xmas/fword/betpo/basic" camx="-40" camy="-40" centercam="true" icon="betpo" color="#FF6633" applyStageMatrix="true">
+	<spritesheet path="characters/secret/xmas/fword/betpo/pickup"/>
+	<anim isAnimate="false" name="idle" anim="idle"/>
+	<anim isAnimate="false" name="singLEFT" anim="left" x="80" y="-19"/>
+	<anim isAnimate="false" name="singDOWN" anim="down" x="36" y="-111"/>
+	<anim isAnimate="false" name="singUP-1" anim="up1" x="93" y="-12"/>
+	<anim isAnimate="false" name="singUP-2" anim="up2" x="-13" y="54"/>
+	<anim isAnimate="false" name="singRIGHT-1" anim="right1" x="-16" y="-16"/>
+	<anim isAnimate="false" name="singRIGHT-2" anim="right2" x="-10" y="-15"/>
+	<anim isAnimate="false" name="ramble" anim="ramble" x="-55" y="76" loop="true"/>
+	<anim isAnimate="false" name="thrown" anim="thrown" x="154" y="51"/>
+	<anim isAnimate="true" name="retros" anim="___fword/betpo/retros" x="-12" y="-61" loop="true"/>
+	<anim isAnimate="true" name="idle-pickup" anim="___fword/betpo/idle-pickup" x="15" y="1"/>
+	<anim isAnimate="true" name="pickup" anim="___fword/betpo/pickup" x="134" y="-41"/>
+	<anim isAnimate="true" name="throwing" anim="___fword/betpo/throwing" x="-33" y="22"/>
+	<anim isAnimate="true" name="throw-multiple" anim="___fword/betpo/throw-multiple" x="14" y="84" loop="true"/>
+</character>

@@ -156,9 +156,9 @@
 		sym-at
 	</anim>
 	<composite char="%">
-		<component anim="sym-slash" angle="8"/>
-		<component anim="dia-f-bigring" x="-4" y="46" hasOutline="true" outline="dia-o-bigring"/>
-		<component anim="dia-f-bigring" x="38" y="8" hasOutline="true" outline="dia-o-bigring"/>
+		<component anim="sym-slash" angle="8" x="8"/>
+		<component anim="dia-f-bigring" x="4" y="46" hasOutline="true" outline="dia-o-bigring"/>
+		<component anim="dia-f-bigring" x="46" y="8" hasOutline="true" outline="dia-o-bigring"/>
 	</composite>
 	<anim char="&amp;" advance="67">
 		sym-ampersand

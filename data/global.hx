@@ -16,22 +16,26 @@ import openfl.text.TextFormat;
 import openfl.text.TextFormatAlign;
 import funkin.options.keybinds.KeybindsOptions;
 import haxe.io.Path;
+import funkin.backend.system.macros.GitCommitMacro;
 
+var isOutdated = GitCommitMacro.commitNumber <= 3700;
+
+importScript('data/scripts/FunkinAABB');
 static var Mod_Name_Here__firstBoot:Bool = true;
 public static var currentUI:String = '';
 public static final version:String = Flags.customFlags['MOD_VERSION'];
 public static final mobile:Bool = FlxG.onMobile;
+public static var defaultUIs = ['', 'pixel']; // treated as vslice huds
 
 // customFlags will always be strings
 var blehFlag = Flags.customFlags['AMAZING_EPIC_GAMER_FLAG'] == "true";
 
 function preStateSwitch() {
-	currentUI = '';
+	if (ModState.lastName != 'ResultsState') currentUI = '';
 	if (Mod_Name_Here__firstBoot != (Mod_Name_Here__firstBoot = false)) {
-		FlxG.game._requestedState = new ModState('StartSplash');
+		FlxG.game._requestedState = new ModState(FlxG.random.bool(20) ? ('startscreens/' + FlxG.random.int(1, 1)) : 'StartSplash', {isOutdated: isOutdated});
 		if (blehFlag)
 			Main.instance.addChild(devWatermark);
-		return;
 	}
 }
 
@@ -206,23 +210,24 @@ import flixel.input.FlxPointer;
 
 // #if flixel will not work as it is always "git"
 public static function touchPos(fuck:FlxPointer) {
-	if (FlxG.VERSION.minor >= 9)
-		return FlxPoint.get(fuck.viewX, fuck.viewY);
-	else
-		return FlxPoint.get(fuck.screenX, fuck.screenY);
+	return FlxPoint.get(fuck.screenX, fuck.screenY);
 }
 
 // returns an aray of rgb channels (normalized if second arg is true)
 // should automatically support alpha (i hope)
-public static function getRGBArray(col:FlxColor, ?norm:Bool) {
+public static function getRGBArray(col:FlxColor, ?norm:Bool, ?output:Array) {
 	// in case i forget
 	if (col == -1)
 		col = 0xffffff;
-	norm ??= true;
-	var res = [(col >> 16) & 0xff, (col >> 8) & 0xff, (col >> 0) & 0xff];
+	if (norm == null) norm = true;
+	if (output == null) output = [];
+	var res = output;
+	res[0] = (col >> 16) & 0xff;
+	res[1] = (col >> 8) & 0xff;
+	res[2] = (col >> 0) & 0xff;
 	// is 24 bit (alpha channel)
 	if ((col != col & 0xffffff))
-		res.push((col >> 24) & 0xff);
+		res[3] = (col >> 24) & 0xff;
 	if (norm) {
 		for (x => i in res)
 			res[x] = i / 255;

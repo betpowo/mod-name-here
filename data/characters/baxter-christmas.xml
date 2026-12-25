@@ -1,0 +1,18 @@
+<!DOCTYPE codename-engine-character>
+<character sprite="baxter/xmas" y="350" flipX="true" camx="30" camy="220" isPlayer="true" icon="baxter" color="#2EAEAC" gameOverChar="die/baxter-dead" isGF="false">
+	<spritesheet path="characters/secret/xmas/baxter-dodge"/>
+	<anim isAnimate="false" name="idle" anim="idle"/>
+	<anim isAnimate="false" name="singLEFT" anim="left" x="45" y="-15"/>
+	<anim isAnimate="false" name="singDOWN" anim="down" x="10" y="-43"/>
+	<anim isAnimate="false" name="singUP" anim="up0" x="-4" y="42"/>
+	<anim isAnimate="false" name="singRIGHT" anim="right" x="-30" y="-11"/>
+	<anim isAnimate="false" name="singLEFTmiss" anim="miss" x="9" y="31" fps="8" indices="0"/>
+	<anim isAnimate="false" name="singDOWNmiss" anim="miss" x="4" y="26" fps="8" indices="1"/>
+	<anim isAnimate="false" name="singUPmiss" anim="miss" x="2" y="31" fps="8" indices="2"/>
+	<anim isAnimate="false" name="singRIGHTmiss" anim="miss" x="-3" y="26" fps="8" indices="3"/>
+
+	<anim isAnimate="true" name="dodge1" anim="baxter/dodge1"/>
+	<anim isAnimate="true" name="dodge2" anim="baxter/dodge2"/>
+	<anim isAnimate="true" name="dodge3" anim="baxter/dodge3"/>
+	<anim isAnimate="true" name="hurt" anim="baxter/hit"/>
+</character>
