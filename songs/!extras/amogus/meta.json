@@ -9,6 +9,7 @@
 		"normal"
 	],
 	"icon": "sus",
+	"volume": 1,
 	"coopAllowed": true,
 	"stepsPerBeat": 4,
 	"displayName": "Amogus",

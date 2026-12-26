@@ -1,6 +1,6 @@
 <!DOCTYPE codename-engine-character>
 <!-- this one stays in root characters to override the assets/ one -->
-<character isPlayer="true" flipX="true" x="0" y="350" color="#31B0D1">
+<character icon="bf" isPlayer="true" flipX="true" x="0" y="350" color="#31B0D1">
 	<anim name="firstDeath" anim="BF dies" fps="24" loop="false" x="37" y="11"/>
 
 	<!--this is the whole reason-->

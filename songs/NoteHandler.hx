@@ -325,6 +325,7 @@ function onNoteHit(e) {
 				if ((tail.strumTime - par.strumTime) < (((60 / Conductor.bpmChangeMap[0].bpm) * 1000 / 4)) * 0.75)
 					return;
 				if (strum.extra.get('cover').health <= 0) {
+					strum.extra.get('cover').oldAnimName = null; // idiot
 					strum.extra.get('cover').playAnim('idle', true);
 					strum.extra.get('cover').skipNegativeBeats = false;
 					strum.extra.get('cover').health = res * 0.001;
